@@ -35,6 +35,7 @@ scripts/voice/*/work/
 # never commit private config, keys or scan inputs
 video-pipelines.config.json
 config.json
+!demo/fixtures/kit-test/config.json
 .env
 .env.*
 *.key.json

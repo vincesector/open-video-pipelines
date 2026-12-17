@@ -17,7 +17,7 @@ Supported platform: **macOS on Apple Silicon** (the transcription models run on 
 ```bash
 git clone https://github.com/vincesector/open-video-pipelines.git
 cd open-video-pipelines
-./install.sh            # checks tools, builds Python venvs, downloads about 6-10 GB of models
+./install.sh            # checks tools, builds Python venvs, downloads models (up to 6-10 GB on a machine that has none cached)
 ./selftest.sh           # renders a 5 s house-style clip, no models needed
 ./demo/run.sh           # fetches a public-domain sample clip and runs the full pipeline on it
 ```

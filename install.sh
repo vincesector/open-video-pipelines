@@ -260,7 +260,9 @@ else
     if [ -d "$dir/node_modules" ]; then ok "$rel"
     elif ! do_it; then miss "$rel (node_modules not installed)"
     elif [ -z "$PNPM" ]; then miss "$rel (no pnpm)"
-    else say "install  $rel"; (cd "$dir" && $PNPM install); ok "$rel"; fi
+    else say "install  $rel"
+      if (cd "$dir" && $PNPM install); then ok "$rel"; else miss "$rel (pnpm install failed, see the output above)"; fi
+    fi
   done
   info "The first Remotion render downloads Chrome Headless Shell (about 100 MB) and fonts from Google Fonts."
 fi

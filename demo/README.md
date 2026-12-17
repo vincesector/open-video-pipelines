@@ -6,7 +6,8 @@
 ./demo/run.sh
 ```
 
-One command, from any folder, after `./install.sh`. It downloads a public-domain clip (source, licence and trim
+One command, from any folder, after `./install.sh`. The first run needs network (the sample clip, Google Fonts,
+Chrome Headless Shell) and takes about 20 minutes on an Apple Silicon laptop; later runs are faster. It downloads a public-domain clip (source, licence and trim
 in `SAMPLE.md`), cleans it with autocut, crops it to 9:16, builds a dynamic edit from the committed `plan.json`,
 renders it in the house style, runs the QA gates and the sound audit, and writes:
 

@@ -53,8 +53,10 @@ def deep_merge(base, over):
     return out
 
 
-def user_config_path():
+def user_config_path(strict=True):
     env = os.environ.get("VIDEO_PIPELINES_CONFIG")
+    if env and strict and not Path(env).expanduser().is_file():
+        raise SystemExit(f"VIDEO_PIPELINES_CONFIG points at {env}, which does not exist")
     candidates = [Path(env).expanduser()] if env else []
     candidates += [Path.cwd() / "video-pipelines.config.json",
                    Path("~/.config/video-pipelines/config.json").expanduser()]
@@ -145,7 +147,7 @@ def kit_status(cfg=None):
 
 def set_values(pairs):
     """Write dotted key=value pairs into the user config file (created if missing). Values parse as JSON, else string."""
-    path = user_config_path()
+    path = user_config_path(strict=False)
     if path is None:
         env = os.environ.get("VIDEO_PIPELINES_CONFIG")
         path = Path(env).expanduser() if env else Path("~/.config/video-pipelines/config.json").expanduser()
