@@ -1,0 +1,115 @@
+{
+  "name": "tarnwick-bakery",
+  "colors": {
+    "base": "#F6EEDD",
+    "panel": "#EADFC8",
+    "text": "#2A1A14",
+    "muted": "#6B5B4E",
+    "accent": "#A3201F",
+    "alert": "#B3541E",
+    "secondary": "#2F5D50",
+    "highlight": "#C98A1B"
+  },
+  "fonts": {
+    "display": "Playfair Display",
+    "body": "Source Sans 3",
+    "caption": "Source Sans 3",
+    "emphasis": "Playfair Display"
+  },
+  "layout": {
+    "safe_margin_16x9": {
+      "x": 120,
+      "y": 80
+    },
+    "headline_max_words": 8
+  },
+  "motion": {
+    "punch_in_frames": 8,
+    "punch_out_frames": 12,
+    "min_seconds_between_landings": 3,
+    "transition": "fade-blur",
+    "spring_bounce": [
+      0.1,
+      0.2
+    ]
+  },
+  "audio": {
+    "voice_lufs": -14,
+    "sfx_gain_db": -22,
+    "music": false,
+    "music_ducking": false
+  },
+  "shape": {
+    "card": {
+      "radius": 10,
+      "stroke": 2,
+      "fill_alpha": 0.86,
+      "padding": "20px 26px",
+      "gap": 22,
+      "enter_offset": 26,
+      "label_size": 22,
+      "value_size": 52
+    },
+    "shadow": {
+      "caption": "0 2px 8px rgba(246,238,221,0.9), 0 0 24px rgba(246,238,221,0.7)",
+      "kinetic_text": "0 2px 14px rgba(246,238,221,0.6)",
+      "kinetic_mark": "drop-shadow(0 3px 10px rgba(42,26,20,0.25))",
+      "label": "0 1px 6px rgba(246,238,221,0.8)"
+    },
+    "scrim": {
+      "stops": [
+        [
+          0,
+          0.82
+        ],
+        [
+          28,
+          0.66
+        ],
+        [
+          52,
+          0.28
+        ],
+        [
+          72,
+          0
+        ]
+      ]
+    },
+    "transition": {
+      "frames": 10,
+      "blur": 18,
+      "settle_scale": 1.04
+    },
+    "vignette": {
+      "inner_pct": 55
+    },
+    "text": {
+      "emphasis_scale": 1.22,
+      "newest_word_alpha": 0.42,
+      "label_alpha": 0.72
+    }
+  },
+  "brand": {
+    "name": "Tarnwick Bakery",
+    "wordmark": "wordmark.svg",
+    "logo": "",
+    "icons_dir": ""
+  },
+  "captions": {
+    "style": "word-pop",
+    "case": "sentence",
+    "highlight_color": "#A3201F",
+    "max_words_per_line": 3
+  },
+  "sound": {
+    "feel": "warm and soft; paper and wood, no digital zaps",
+    "sfx_family": "card-in, chime-soft",
+    "music": "none"
+  },
+  "never": [
+    "dark backgrounds",
+    "neon colours",
+    "more than two typefaces"
+  ]
+}

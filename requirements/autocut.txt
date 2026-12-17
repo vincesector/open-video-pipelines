@@ -1,0 +1,11 @@
+# autocut (scripts/autocut) and the obs-edit cutter. APPLE SILICON ONLY for transcription: both ASR
+# engines are MLX (mlx-whisper, parakeet-mlx), so the transcription stage fails on Intel/Linux.
+# autocut.py runs them through `uvx` / `uv run --with` (uv must be on PATH), so installing this file is
+# optional; it is the exact set of pins the code uses.
+mlx-whisper==0.4.3        # all non-English transcription, removed-span audit
+parakeet-mlx==0.7.0       # English transcription (NVIDIA Parakeet TDT 0.6B v3)
+numpy==2.2.6              # cap_pauses.py, snap_edges.py, cut_video.py
+-r align.txt
+# Sync detection (obs-edit/detect_sync.py) has its own Python 3.10 venv built by
+# obs-edit/setup_syncnet.sh with torch==2.5.1, torchvision==0.20.1, torchaudio==2.5.1,
+# scenedetect==0.6.7.1, opencv-contrib-python==4.13.0.92, python_speech_features==0.6, scipy, tqdm.

@@ -1,0 +1,103 @@
+{
+  "_doc": "The ONE shared sound map for every pipeline. events: what happens on screen -> kit tag. sfx_gain_db is the default SFX level. Edit here, nowhere else.",
+  "sfx_gain_db": -22.0,
+  "sfx_ref_voice_lufs": -14.0,
+  "graphics_profile": "musical",
+  "_level": "Kit gain on a voice bed at -14 LUFS (scale by voice loudness when the bed is not): -22 dB = 0.079, SFX loudest-100ms RMS about 28 dB under the voice. Audible on a phone but never competing with the voice; scale to the voice with kit.py level --voice-lufs L, never per cue.",
+  "events": {
+    "scene_in": "transition-blur",
+    "scene_out": "transition-blur",
+    "transition": "transition-blur",
+    "whoosh": "whoosh-soft",
+    "whoosh_fast": "whoosh-fast",
+    "swipe": "swipe",
+    "marker_slide": "whoosh-soft",
+    "draw_out": "whoosh-soft",
+    "punch_in": "punch-in",
+    "hard_punch": "punch-in",
+    "punch_out": "punch-out",
+    "hero_word": "number-land",
+    "card_in": "card-in",
+    "plane_drop": "card-in",
+    "card_out": "card-out",
+    "number_land": "number-land",
+    "hit": "number-land",
+    "chime": "chime-soft",
+    "cash": "chime-soft",
+    "click": "ui-pop",
+    "tick": "musical-a-tick",
+    "pop": "ui-pop",
+    "typing": "type-burst",
+    "paper": "card-in",
+    "riser": "transition-blur",
+    "riser_long": "transition-blur",
+    "end_card": "sting-end",
+    "card": "card-in",
+    "number": "number-land"
+  },
+  "mixkit": {
+    "_doc": "old Mixkit file stem (or category folder) -> event, for migrating a plan or cue sheet that still names Mixkit files",
+    "by_name": {
+      "whoosh-quick-air": "whoosh",
+      "impact-soft-landing": "number_land",
+      "impact-heavy-soft": "hit",
+      "impact-metallic-drop": "card_in",
+      "ping-crystal-chime": "chime",
+      "click-modern-select": "click",
+      "cash-register": "cash"
+    },
+    "by_category": {
+      "whoosh": "whoosh",
+      "click": "click",
+      "ping": "chime",
+      "pop": "pop",
+      "impact": "hit",
+      "riser": "riser",
+      "misc": "paper"
+    }
+  },
+  "profiles": {
+    "_doc": "Optional sound families layered over `events`: an event the profile names plays the profile's tag, every other event keeps the default map. GRAPHICS DEFAULT = `graphics_profile`: `soundkit.py place --graphics` or `--profile musical`. Voice pipelines (dynamic-edit, raw-edit) stay on the default map. 'musical' = musical-a (marimba); musical-c (pluck + pad) is the alternate; musical-b keeps its bell swell/steps/tick but lands on A's landing. `_gain_db` is the family's level trim, added to every event the profile answers (on top of the event's own gain or sfx_gain_db): tonal sounds read louder than the kit at the same peak, so -7 dB (a, b) / -4 dB (c) puts them at the kit's perceived loudness. All musical tags come from musical.py (procedural, C major pentatonic). Musical-only events: draw_in (swell that ENDS on t), progress (variant k = k-th rung of the ascending pentatonic ladder, 1..10), pad (c only: quiet bed, starts at t).",
+    "musical": "musical-a",
+    "musical-a": {
+      "whoosh": "musical-a-swell",
+      "draw_in": "musical-a-swell",
+      "scene_in": "musical-a-swell",
+      "progress": "musical-a-step",
+      "tick": "musical-a-tick",
+      "click": "musical-a-tick",
+      "pop": "musical-a-tick",
+      "number_land": "musical-a-land",
+      "chime": "musical-a-land",
+      "end_card": "musical-a-land",
+      "_gain_db": -7.0
+    },
+    "musical-b": {
+      "whoosh": "musical-b-swell",
+      "draw_in": "musical-b-swell",
+      "scene_in": "musical-b-swell",
+      "progress": "musical-b-step",
+      "tick": "musical-b-tick",
+      "click": "musical-b-tick",
+      "pop": "musical-b-tick",
+      "number_land": "musical-a-land",
+      "chime": "musical-a-land",
+      "end_card": "musical-a-land",
+      "_gain_db": -7.0
+    },
+    "musical-c": {
+      "whoosh": "musical-c-swell",
+      "draw_in": "musical-c-swell",
+      "scene_in": "musical-c-swell",
+      "progress": "musical-c-step",
+      "tick": "musical-c-tick",
+      "click": "musical-c-tick",
+      "pop": "musical-c-tick",
+      "number_land": "musical-c-land",
+      "chime": "musical-c-land",
+      "end_card": "musical-c-land",
+      "pad": "musical-c-pad",
+      "_gain_db": -4.0
+    }
+  }
+}

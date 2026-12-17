@@ -1,0 +1,273 @@
+{
+  "_about": "Edit plan v2 for the demo clip (demo/SAMPLE.md): a scientist explains where livestock waste goes and which gases it gives off. Vertical 1080x1920, about 44 s of speech plus a 2 s end card. Anchors are words, 'word@seconds in the cut' (nearest occurrence wins, so hints only need to be close; 'a|b@seconds' takes whichever spelling the transcript has, because speech models write numbers differently); demo/resolve_plan.py turns them into the frame plan the template reads. 'words' maps a prop key to a word START frame handed to the component; 'sfx' maps the same keys (plus '_in' and '_out' for the window edges, null to silence one) to sound-kit events. Density target, per 30 s: about 2 punches, 1 to 2 roto stretches, 2 to 3 in-scene graphics, about 1 full-screen scene, about 20 SFX.",
+  "width": 1080,
+  "height": 1920,
+  "zoomHeadroom": 1.125,
+  "silenceCaptionsInScenes": false,
+  "captions": {
+    "position": 0.81
+  },
+  "emphasis": [
+    "U.S.",
+    "CAFOs",
+    "a thousand",
+    "100 thousand",
+    "1,000",
+    "100,000",
+    "confined",
+    "a lot of waste",
+    "piled up",
+    "manure lagoon",
+    "fertilizer",
+    "a lot of nitrogen",
+    "microbes",
+    "ammonia",
+    "nitrous oxide",
+    "nitrogen oxides"
+  ],
+  "events": [
+    {
+      "type": "headroom",
+      "at": 0,
+      "until": "in@3.7",
+      "pad": 0,
+      "shift": 0.17,
+      "trim": 0.019,
+      "reason": "the source frames his head against the top edge, so the clip opens with the picture slid down: the band above him, filled with the set's own backdrop, is what the hook is drawn in; it closes after 'housed in', as the hook leaves and just before the CAFO card lands"
+    },
+    {
+      "type": "fx",
+      "comp": "hookBarn",
+      "layer": "behind",
+      "from": "most@0.15",
+      "to": "in@3.7",
+      "pad": [
+        30,
+        10
+      ],
+      "words": {
+        "animals": "animals@0.45",
+        "housed": "are@2.1",
+        "out": "in@3.7"
+      },
+      "sfx": {
+        "animals": "pop",
+        "housed": "pop",
+        "out": "draw_out"
+      },
+      "reason": "the hook, on screen from frame 0, states the claim before he finishes saying it: the headroom above his head holds a barn in an accent ring, its base behind his crown; a 'Most U.S. farm animals' chip lands on 'animals' and a 'Housed in CAFOs' chip on 'are', so the first three seconds read with the sound off; all three sink behind him on 'housed in', as the card that spells the acronym out arrives",
+      "props": {
+        "shift": 0.17
+      }
+    },
+    {
+      "type": "punch",
+      "at": "concentrated@4.6",
+      "until": "CAFOs@6.7",
+      "preset": "sustain",
+      "reason": "the term the whole clip is about is defined here: hold a gentle push across 'concentrated animal feeding operations, or CAFOs'"
+    },
+    {
+      "type": "fx",
+      "comp": "cafoCard",
+      "layer": "front",
+      "from": "what@4.15",
+      "to": "CAFOs@6.7",
+      "pad": [
+        8,
+        24
+      ],
+      "words": {
+        "card": "what@4.15",
+        "concentrated": "concentrated@4.6",
+        "animal": "animal@5.2",
+        "feeding": "feeding@5.6",
+        "operations": "operations@5.9",
+        "cafos": "CAFOs@6.7"
+      },
+      "sfx": {
+        "card": "card_in",
+        "concentrated": "tick",
+        "animal": "tick",
+        "feeding": "tick",
+        "operations": "tick",
+        "cafos": "number_land"
+      },
+      "reason": "a jargon acronym defined out loud is better spelled out: a chest card lands on 'what are called', as the hook sinks, holding the C row, gains a row for A, F, O as he says each word and stamps 'CAFO' on 'CAFOs'; it stays until the scene has covered it"
+    },
+    {
+      "type": "scene",
+      "comp": "herdCount",
+      "from": "these@7.75",
+      "to": "area@16.2",
+      "transition": "fadeblur",
+      "transitionFrames": 10,
+      "words": {
+        "thousand1": "1,000|thousand@10.5",
+        "sometimes": "sometimes@11.2",
+        "thousand2": "100,000|thousand@12.7",
+        "confined": "confined@15.7"
+      },
+      "sfx": {
+        "thousand1": "number_land",
+        "sometimes": "whoosh",
+        "thousand2": "number_land",
+        "confined": "hit"
+      },
+      "reason": "two numbers 100x apart are shown, not said: a block of 1,000 dots fills on 'a thousand', the camera pulls back until that block, tagged 1,000, is one cell of 100 as the counter climbs to 100,000 on 'a hundred thousand', then a fence squeezes the grid to about half its size on 'small, confined area'; it holds through the pause after 'area' so the next sentence starts on him",
+      "pad": [
+        6,
+        28
+      ]
+    },
+    {
+      "type": "headroom",
+      "from": "Those@17.75",
+      "at": "waste@18.45",
+      "until": "somehow@20.5",
+      "pad": 0,
+      "shift": 0.19,
+      "trim": 0.019,
+      "reason": "room for the hero word: the picture tilts down from 'Those' and completes on 'waste', opening a band of the set's own backdrop above his head, and the word rides in with it; it closes after 'somehow', the word leaving on the same frames, before the waste card arrives"
+    },
+    {
+      "type": "punch",
+      "at": "waste@18.45",
+      "until": "somehow@20.5",
+      "preset": "micro",
+      "reason": "back on his face for the turn of the story: 'Those animals generate a lot of waste'; releases after 'somehow'"
+    },
+    {
+      "type": "bigWord",
+      "at": "waste@18.45",
+      "until": "somehow@20.5",
+      "lines": [
+        "WASTE"
+      ],
+      "size": 0.3,
+      "y": -0.447,
+      "reason": "the hard turn of the story, 'Those animals generate a lot of waste': the word stands in the set behind him at 88% of the frame width in the display face, his crown cutting into the base of the middle letters, held on the sky and the wall by a base-colour outline and a soft vignette; it rides in on the headroom tilt, lands on 'waste', holds through 'manage that waste somehow' and leaves with the move back, before the waste card arrives",
+      "width": 0.88,
+      "outline": 0.03,
+      "vignette": 0.6
+    },
+    {
+      "type": "fx",
+      "comp": "wasteRoute",
+      "layer": "front",
+      "from": "piled@22.0",
+      "to": "fertilizer@30.0",
+      "pad": [
+        10,
+        18
+      ],
+      "words": {
+        "piled": "piled@22.0",
+        "lagoon": "lagoon@25.5",
+        "fields": "fields@28.9",
+        "fertilizer": "fertilizer@30.0"
+      },
+      "sfx": {
+        "piled": "card_in",
+        "lagoon": "pop",
+        "fields": "pop",
+        "fertilizer": "chime"
+      },
+      "reason": "three destinations in one sentence are a route, so build it: a chest card 'Where the waste goes' lands on 'piled up' with its first tile and widens for Manure lagoon and Spread on fields on their words, and the third tile gets a 'Fertilizer' chip on 'fertilizer'; it stays until the next scene covers it"
+    },
+    {
+      "type": "scene",
+      "comp": "nitrogenMicrobes",
+      "from": "That@32.0",
+      "to": "nitrogen@39.0",
+      "transition": "fadeblur",
+      "transitionFrames": 10,
+      "words": {
+        "nitrogen": "nitrogen@33.5",
+        "microbes": "microbes@35.0",
+        "gases": "gases@38.1"
+      },
+      "sfx": {
+        "nitrogen": "pop",
+        "microbes": "whoosh",
+        "gases": "whoosh_fast"
+      },
+      "reason": "an invisible process is better shown than said: N chips appear in a waste mound on 'nitrogen', microbes swim in on 'microbes', and the chips lift off as gas puffs on 'create gases'; it fades in right after 'fertilizer', so the join where run.sh cuts the pause before 'That' sits under it, and leaves after 'from that nitrogen'",
+      "pad": [
+        21,
+        4
+      ]
+    },
+    {
+      "type": "punch",
+      "at": "ammonia@40.3",
+      "until": "oxides@45.4",
+      "preset": "sustain",
+      "reason": "the payoff list, ammonia, nitrous oxide, nitrogen oxides: one gentle push held to the last word"
+    },
+    {
+      "type": "fx",
+      "comp": "gasPlumes",
+      "layer": "behind",
+      "from": "ammonia@40.3",
+      "to": "oxides@45.4",
+      "pad": [
+        6,
+        20
+      ],
+      "words": {
+        "ammonia": "ammonia@40.3",
+        "nitrous": "nitrous@42.1",
+        "nitrogen": "nitrogen@44.9"
+      },
+      "sfx": {},
+      "reason": "the gases he names come up from behind him, one tinted column per gas on its word: two from behind his shoulders, the third from behind his head, each with its foot hidden by him and puffs rising along it; the tiles in front carry the sounds"
+    },
+    {
+      "type": "fx",
+      "comp": "gasTiles",
+      "layer": "front",
+      "from": "things@39.9",
+      "to": "oxides@45.4",
+      "pad": [
+        12,
+        20
+      ],
+      "words": {
+        "ammonia": "things@39.9",
+        "nitrous": "nitrous@42.1",
+        "nitrogen": "nitrogen@44.9"
+      },
+      "sfx": {
+        "ammonia": "card_in",
+        "nitrous": "pop",
+        "nitrogen": "pop"
+      },
+      "reason": "three chemical names a first-time viewer will not hold by ear: a row of tiles on his chest, NH3 Ammonia, N2O Nitrous oxide, NOx Nitrogen oxides; the first arrives on 'things like', as the scene before it clears, so he is never alone on screen, the other two on their words, border tint matching its column"
+    },
+    {
+      "type": "endcard",
+      "after": "oxides@45.4",
+      "gap": 6,
+      "frames": 60,
+      "sfx": {
+        "_in": "end_card",
+        "_out": null
+      },
+      "reason": "a short neutral close: the brand wordmark from the config on the house base, fade and blur in after his last word, then held to the last frame (the full card is up for more than 1.5 s and never fades back to him)"
+    }
+  ],
+  "sfx": {
+    "transition_in": "scene_in",
+    "transition_out": "scene_out",
+    "hero": "hero_word",
+    "anims": {}
+  },
+  "defocus": {
+    "hero": 1.2,
+    "scatter": [
+      2,
+      8
+    ]
+  }
+}

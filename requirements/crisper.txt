@@ -1,0 +1,8 @@
+# OPTIONAL: CrisperWhisper 2.x, installed only with `./install.sh --with-crisper`. Its licence is
+# unverified, so nothing uses it unless this was installed. Without it, autocut and align fall back to
+# WhisperX (requirements/align.txt) and print a one-line notice.
+# Pins are the ones align_words.py and autocut.py actually pass to `uv run --with` (2.1.0 / 4.9.0).
+-r align.txt
+crisperwhisper[transformers]==2.1.0
+transformers<5
+ctranslate2==4.9.0

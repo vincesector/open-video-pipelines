@@ -1,0 +1,10 @@
+# Person matte (scripts/matte/rvm_matte.py and the dynamic-edit matte_frames.py). Runs on MPS (Apple GPU)
+# when available and falls back to CPU (slow); CUDA is not wired in. Python 3.11, in the project .venv.
+numpy==2.2.6
+torch==2.5.1
+torchvision==0.20.1
+opencv-contrib-python==4.13.0.92   # contrib: the guided filter needs cv2.ximgproc
+pillow==12.3.0
+# The model code is GPL-3.0 and is NOT in this repo: install.sh clones
+# https://github.com/PeterL1n/RobustVideoMatting at 53d74c6826735f01f4406b5ca9075eee27bec094 into
+# <paths.venvs>/rvm/RobustVideoMatting. Weights (rvm_resnet50.pth) download on first use, SHA-256 checked.

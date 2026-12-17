@@ -1,0 +1,54 @@
+node_modules/
+out/
+renders/
+.cache/
+.remotion/
+__pycache__/
+.venv/
+*.pyc
+.DS_Store
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.psd
+*.tif
+*.tiff
+
+# per-run working files of voice scripts
+scripts/voice/*/work/
+
+# shipped media: tracked on purpose (the generic *.wav / *.png rules above are for work files)
+!scripts/audio/soundkit/library/**/*.wav
+!engines/hud-overlay-kit/public/*.png
+!demo/**/*.png
+
+# never commit private config, keys or scan inputs
+video-pipelines.config.json
+config.json
+.env
+.env.*
+*.key.json
+denylist.txt
+logo-refs/
+.with-crisper
+
+selftest-out/
+selftest-out-kit/
+
+# demo/run.sh working files and outputs
+demo/work/
+demo/out/
+
+# agent handoff bundles (private context), never commit
+astra/
+**/astra/

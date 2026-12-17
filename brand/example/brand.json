@@ -1,0 +1,118 @@
+{
+  "name": "brindlewick",
+  "colors": {
+    "base": "#0B0E12",
+    "panel": "#161B22",
+    "text": "#F3F5F8",
+    "muted": "#8B95A3",
+    "accent": "#3FD9B5",
+    "alert": "#FF6B6E",
+    "secondary": "#8C7BFF",
+    "highlight": "#FFD23F"
+  },
+  "fonts": {
+    "display": "Anton",
+    "body": "Inter",
+    "caption": "Poppins",
+    "emphasis": "Instrument Serif"
+  },
+  "layout": {
+    "safe_margin_16x9": {
+      "x": 120,
+      "y": 80
+    },
+    "headline_max_words": 8
+  },
+  "motion": {
+    "punch_in_frames": 8,
+    "punch_out_frames": 12,
+    "min_seconds_between_landings": 3,
+    "transition": "fade-blur",
+    "spring_bounce": [
+      0.1,
+      0.2
+    ]
+  },
+  "audio": {
+    "voice_lufs": -14,
+    "sfx_gain_db": -22,
+    "music": false,
+    "music_ducking": false
+  },
+  "shape": {
+    "card": {
+      "radius": 10,
+      "stroke": 2,
+      "fill_alpha": 0.86,
+      "padding": "20px 26px",
+      "gap": 22,
+      "enter_offset": 26,
+      "label_size": 22,
+      "value_size": 52
+    },
+    "shadow": {
+      "caption": "0 3px 10px rgba(0,0,0,0.92), 0 0 36px rgba(0,0,0,0.7)",
+      "kinetic_text": "0 3px 22px rgba(0,0,0,0.75)",
+      "kinetic_mark": "drop-shadow(0 4px 14px rgba(0,0,0,0.6))",
+      "label": "0 2px 10px rgba(0,0,0,0.85)"
+    },
+    "scrim": {
+      "stops": [
+        [
+          0,
+          0.82
+        ],
+        [
+          28,
+          0.66
+        ],
+        [
+          52,
+          0.28
+        ],
+        [
+          72,
+          0
+        ]
+      ]
+    },
+    "transition": {
+      "frames": 10,
+      "blur": 18,
+      "settle_scale": 1.04
+    },
+    "vignette": {
+      "inner_pct": 55
+    },
+    "text": {
+      "emphasis_scale": 1.22,
+      "newest_word_alpha": 0.42,
+      "label_alpha": 0.72
+    }
+  },
+  "brand": {
+    "name": "Brindlewick",
+    "wordmark": "wordmark.svg",
+    "logo": "",
+    "icons_dir": ""
+  },
+  "captions": {
+    "style": "word-pop",
+    "case": "sentence",
+    "highlight_color": "#3FD9B5",
+    "max_words_per_line": 4
+  },
+  "sound": {
+    "feel": "quiet, tactile, dry; short clicks and soft chimes, never a whoosh",
+    "sfx_family": "card-in, card-out, chime-soft, hit-low",
+    "music": "none"
+  },
+  "never": [
+    "zigzag or shutter transitions",
+    "em dashes or en dashes on screen",
+    "more than one accent colour in a scene",
+    "text over the speaker's face",
+    "music louder than the voice",
+    "stretching or recolouring the wordmark"
+  ]
+}

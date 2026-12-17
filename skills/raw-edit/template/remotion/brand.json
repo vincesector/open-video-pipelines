@@ -1,0 +1,18 @@
+{
+  "colors": {
+    "base": "#0B0E12",
+    "panel": "#161B22",
+    "text": "#F3F5F8",
+    "muted": "#8B95A3",
+    "accent": "#3FD9B5",
+    "alert": "#FF6B6E",
+    "secondary": "#8C7BFF",
+    "highlight": "#FFD23F"
+  },
+  "fonts": {
+    "display": "Anton",
+    "body": "Inter",
+    "caption": "Poppins",
+    "emphasis": "Instrument Serif"
+  }
+}

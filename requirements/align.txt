@@ -1,0 +1,14 @@
+# Forced alignment (scripts/align). Reference only: align_words.py runs each backend through
+# `uv run --with`, so nothing here has to be installed by hand. Use this file for a persistent venv:
+#   uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -r requirements/align.txt
+# Works on Apple Silicon and Intel/Linux (CPU). Pins match align_words.py and autocut.py.
+
+# en / it backend (backends/whisperx_align.py) and the fallback verbatim pass (backends/whisperx_transcribe.py)
+whisperx==3.8.6
+torch==2.8.0
+torchaudio==2.8.0
+
+# find_retakes.py
+rapidfuzz==3.14.7
+
+# Optional pt backend (CrisperWhisper, licence unverified): see requirements/crisper.txt

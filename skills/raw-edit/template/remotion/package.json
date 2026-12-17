@@ -1,0 +1,25 @@
+{
+  "name": "raw-edit",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "check": "tsc --noEmit",
+    "render": "remotion render src/index.ts Edit ../renders/final.mp4 --codec=h264 --crf=18",
+    "draft": "remotion render src/index.ts Edit ../renders/draft.mp4 --codec=h264 --crf=28 --scale=0.5"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.540",
+    "@remotion/captions": "4.0.540",
+    "@remotion/google-fonts": "4.0.540",
+    "@remotion/layout-utils": "4.0.540",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "remotion": "4.0.540"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.10",
+    "@types/react-dom": "19.1.7",
+    "typescript": "5.9.2"
+  }
+}

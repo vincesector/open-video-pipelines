@@ -1,0 +1,358 @@
+{
+  "gain_db": -22.0,
+  "ref_voice_lufs": -14.0,
+  "events": {
+    "scene_in": "transition-blur",
+    "scene_out": "transition-blur",
+    "transition": "transition-blur",
+    "whoosh": "whoosh-soft",
+    "whoosh_fast": "whoosh-fast",
+    "swipe": "swipe",
+    "marker_slide": "whoosh-soft",
+    "draw_out": "whoosh-soft",
+    "punch_in": "punch-in",
+    "hard_punch": "punch-in",
+    "punch_out": "punch-out",
+    "hero_word": "hero-word",
+    "card_in": "card-in",
+    "plane_drop": "card-in",
+    "card_out": "card-out",
+    "number_land": "number-land",
+    "hit": "hit-low",
+    "chime": "chime-soft",
+    "cash": "cash",
+    "click": "ui-click",
+    "tick": "ui-tick",
+    "pop": "ui-pop",
+    "typing": "type-burst",
+    "paper": "card-in",
+    "riser": "riser-long",
+    "riser_long": "riser-long",
+    "end_card": "sting-end"
+  },
+  "tags": {
+    "whoosh-soft": [
+      {
+        "file": "whoosh-soft/whoosh-soft_01.wav",
+        "peak_time": 0.3476,
+        "duration": 0.7456
+      },
+      {
+        "file": "whoosh-soft/whoosh-soft_02.wav",
+        "peak_time": 0.7175,
+        "duration": 1.4
+      },
+      {
+        "file": "whoosh-soft/whoosh-soft_03.wav",
+        "peak_time": 0.1595,
+        "duration": 0.7875
+      }
+    ],
+    "whoosh-fast": [
+      {
+        "file": "whoosh-fast/whoosh-fast_01.wav",
+        "peak_time": 0.1572,
+        "duration": 0.3551
+      },
+      {
+        "file": "whoosh-fast/whoosh-fast_02.wav",
+        "peak_time": 0.0766,
+        "duration": 0.4045
+      },
+      {
+        "file": "whoosh-fast/whoosh-fast_03.wav",
+        "peak_time": 0.0682,
+        "duration": 0.3392
+      }
+    ],
+    "transition-blur": [
+      {
+        "file": "transition-blur/transition-blur_01.wav",
+        "peak_time": 0.4313,
+        "duration": 1.0658
+      },
+      {
+        "file": "transition-blur/transition-blur_02.wav",
+        "peak_time": 0.8498,
+        "duration": 1.27
+      },
+      {
+        "file": "transition-blur/transition-blur_03.wav",
+        "peak_time": 0.7114,
+        "duration": 1.0826
+      }
+    ],
+    "punch-in": [
+      {
+        "file": "punch-in/punch-in_01.wav",
+        "peak_time": 0.1896,
+        "duration": 0.6358
+      },
+      {
+        "file": "punch-in/punch-in_02.wav",
+        "peak_time": 0.1642,
+        "duration": 0.5474
+      },
+      {
+        "file": "punch-in/punch-in_03.wav",
+        "peak_time": 0.1374,
+        "duration": 0.5556
+      }
+    ],
+    "punch-out": [
+      {
+        "file": "punch-out/punch-out_01.wav",
+        "peak_time": 0.0994,
+        "duration": 0.4584
+      },
+      {
+        "file": "punch-out/punch-out_02.wav",
+        "peak_time": 0.0849,
+        "duration": 0.476
+      },
+      {
+        "file": "punch-out/punch-out_03.wav",
+        "peak_time": 0.3014,
+        "duration": 0.5591
+      }
+    ],
+    "card-in": [
+      {
+        "file": "card-in/card-in_01.wav",
+        "peak_time": 0.0198,
+        "duration": 0.1346
+      },
+      {
+        "file": "card-in/card-in_02.wav",
+        "peak_time": 0.024,
+        "duration": 0.1755
+      },
+      {
+        "file": "card-in/card-in_03.wav",
+        "peak_time": 0.0168,
+        "duration": 0.0729
+      }
+    ],
+    "card-out": [
+      {
+        "file": "card-out/card-out_01.wav",
+        "peak_time": 0.075,
+        "duration": 0.3141
+      },
+      {
+        "file": "card-out/card-out_02.wav",
+        "peak_time": 0.0622,
+        "duration": 0.2728
+      },
+      {
+        "file": "card-out/card-out_03.wav",
+        "peak_time": 0.0691,
+        "duration": 0.2606
+      }
+    ],
+    "number-land": [
+      {
+        "file": "number-land/number-land_01.wav",
+        "peak_time": 0.0121,
+        "duration": 0.2109
+      },
+      {
+        "file": "number-land/number-land_02.wav",
+        "peak_time": 0.0102,
+        "duration": 0.104
+      },
+      {
+        "file": "number-land/number-land_03.wav",
+        "peak_time": 0.0069,
+        "duration": 0.112
+      }
+    ],
+    "chime-soft": [
+      {
+        "file": "chime-soft/chime-soft_01.wav",
+        "peak_time": 0.0086,
+        "duration": 2.1234
+      },
+      {
+        "file": "chime-soft/chime-soft_02.wav",
+        "peak_time": 0.0085,
+        "duration": 1.6433
+      },
+      {
+        "file": "chime-soft/chime-soft_03.wav",
+        "peak_time": 0.0134,
+        "duration": 1.8293
+      }
+    ],
+    "sting-end": [
+      {
+        "file": "sting-end/sting-end_01.wav",
+        "peak_time": 0.2233,
+        "duration": 1.1009
+      },
+      {
+        "file": "sting-end/sting-end_02.wav",
+        "peak_time": 0.3758,
+        "duration": 1.1296
+      },
+      {
+        "file": "sting-end/sting-end_03.wav",
+        "peak_time": 0.0134,
+        "duration": 1.37
+      }
+    ],
+    "type-burst": [
+      {
+        "file": "type-burst/type-burst_01.wav",
+        "peak_time": 0.005,
+        "duration": 1.3536
+      },
+      {
+        "file": "type-burst/type-burst_02.wav",
+        "peak_time": 0.005,
+        "duration": 1.18
+      },
+      {
+        "file": "type-burst/type-burst_03.wav",
+        "peak_time": 0.005,
+        "duration": 1.5212
+      }
+    ],
+    "swipe": [
+      {
+        "file": "swipe/swipe_01.wav",
+        "peak_time": 0.162,
+        "duration": 0.3097
+      },
+      {
+        "file": "swipe/swipe_02.wav",
+        "peak_time": 0.1131,
+        "duration": 0.235
+      },
+      {
+        "file": "swipe/swipe_03.wav",
+        "peak_time": 0.2622,
+        "duration": 0.5516
+      }
+    ],
+    "ui-tick": [
+      {
+        "file": "ui-tick/ui-tick_01.wav",
+        "peak_time": 0.0065,
+        "duration": 0.0478
+      },
+      {
+        "file": "ui-tick/ui-tick_02.wav",
+        "peak_time": 0.0065,
+        "duration": 0.0481
+      },
+      {
+        "file": "ui-tick/ui-tick_03.wav",
+        "peak_time": 0.0066,
+        "duration": 0.0471
+      }
+    ],
+    "ui-click": [
+      {
+        "file": "ui-click/ui-click_01.wav",
+        "peak_time": 0.0071,
+        "duration": 0.0633
+      },
+      {
+        "file": "ui-click/ui-click_02.wav",
+        "peak_time": 0.0068,
+        "duration": 0.0478
+      },
+      {
+        "file": "ui-click/ui-click_03.wav",
+        "peak_time": 0.0067,
+        "duration": 0.0684
+      }
+    ],
+    "hit-low": [
+      {
+        "file": "hit-low/hit-low_01.wav",
+        "peak_time": 0.0668,
+        "duration": 2.0
+      },
+      {
+        "file": "hit-low/hit-low_02.wav",
+        "peak_time": 0.1024,
+        "duration": 2.0
+      },
+      {
+        "file": "hit-low/hit-low_03.wav",
+        "peak_time": 0.0399,
+        "duration": 2.0
+      }
+    ],
+    "hero-word": [
+      {
+        "file": "hero-word/hero-word_01.wav",
+        "peak_time": 0.2397,
+        "duration": 0.7566
+      },
+      {
+        "file": "hero-word/hero-word_02.wav",
+        "peak_time": 0.165,
+        "duration": 0.7172
+      },
+      {
+        "file": "hero-word/hero-word_03.wav",
+        "peak_time": 0.2347,
+        "duration": 0.7843
+      }
+    ],
+    "riser-long": [
+      {
+        "file": "riser-long/riser-long_01.wav",
+        "peak_time": 1.9222,
+        "duration": 1.9446
+      },
+      {
+        "file": "riser-long/riser-long_02.wav",
+        "peak_time": 1.9112,
+        "duration": 1.9326
+      },
+      {
+        "file": "riser-long/riser-long_03.wav",
+        "peak_time": 2.2427,
+        "duration": 2.2725
+      }
+    ],
+    "ui-pop": [
+      {
+        "file": "ui-pop/ui-pop_01.wav",
+        "peak_time": 0.0094,
+        "duration": 0.1171
+      },
+      {
+        "file": "ui-pop/ui-pop_02.wav",
+        "peak_time": 0.0088,
+        "duration": 0.1141
+      },
+      {
+        "file": "ui-pop/ui-pop_03.wav",
+        "peak_time": 0.0107,
+        "duration": 0.1557
+      }
+    ],
+    "cash": [
+      {
+        "file": "cash/cash_01.wav",
+        "peak_time": 0.1017,
+        "duration": 1.1119
+      },
+      {
+        "file": "cash/cash_02.wav",
+        "peak_time": 0.0905,
+        "duration": 1.1171
+      },
+      {
+        "file": "cash/cash_03.wav",
+        "peak_time": 0.1082,
+        "duration": 1.1075
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0b0c0e;
+  --color-surface: #15171a;
+  --color-surface-2: #1c1f23;
+  --color-border: #2a2d32;
+  --color-border-strong: #62676e;
+  --color-text: #eef0f2;
+  --color-text-muted: #a3a9b1;
+  --color-accent: #3FD9B5;
+  --color-accent-ink: #06110d;
+  /* App-chrome accent (tabs, playhead, transport), deliberately separate
+     from --color-accent, which is the per-PROJECT caption/headline colour
+     the user picks per video (style.accent in edit.json). The app chrome
+     stays the house highlight (amber) regardless of a project's own accent. */
+  --color-chrome-accent: #FFD23F;
+  --color-danger: #ff6b6b;
+  --color-warn: #FFD23F;
+  --color-warn-bg: #2b2110;
+  --color-warn-text: #f0d9a6;
+  --color-clip-punch: #3FD9B5;
+  --color-clip-reframe: #5aa9ff;
+  --color-clip-roto: #c98bff;
+  --color-clip-bigword: #ff9d4d;
+  --color-clip-scatter: #ffd54d;
+  --color-clip-logo: #6ee7c9;
+  --color-clip-scene: #ff7ab6;
+  --color-clip-unknown: #6b7078;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

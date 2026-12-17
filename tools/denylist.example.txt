@@ -1,0 +1,8 @@
+# Example denylist for tools/leak_scan.py. One case-insensitive regular expression per line.
+# Copy it to ~/.config/video-pipelines/denylist.txt and replace these harmless examples with your own
+# private terms (names, brands, handles, home folder). The real list is never committed.
+\bacme[- ]corp\b
+\bjane[- ]doe\b
+@examplehandle\b
+/Users/someone
+secret-project-name

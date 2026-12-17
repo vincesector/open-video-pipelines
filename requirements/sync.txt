@@ -1,0 +1,26 @@
+# Lip-sync offset (scripts/obs-edit/detect_sync_mouth.py). Python 3.12, in <paths.venvs>/venvs/sync:
+#   python3 scripts/obs-edit/detect_sync_mouth.py --setup
+# which runs `uv venv --python 3.12` plus `uv pip install -r requirements/sync.txt` and fetches the
+# MediaPipe Face Landmarker model (Apache-2.0, SHA-256 pinned in the script) into <paths.venvs>/models/.
+# Direct dependencies: mediapipe (Apache-2.0) and numpy (BSD-3-Clause). The rest are mediapipe's own
+# dependencies, pinned to the set this was validated with. Any platform with mediapipe wheels (macOS arm64/x86_64,
+# Linux, Windows), CPU only.
+mediapipe==1.4.0
+numpy==2.5.5
+absl-py==2.5.1
+certifi==2026.11.20
+cffi==2.1.1
+contourpy==1.4.0
+cycler==0.12.1
+flatbuffers==25.12.19
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+opencv-contrib-python==5.1.0.95
+packaging==26.4
+pillow==13.0.0
+pycparser==3.12
+pyparsing==3.3.4
+python-dateutil==4.0.0
+sounddevice==0.5.6
+tzdata==2026.6

@@ -1,0 +1,5 @@
+ab/*.mp4
+ab/*.m4a
+ab/*.wav
+__pycache__/
+!library/*/*.wav

@@ -1,0 +1,9 @@
+{
+  "brand": { "name": "Your Brand", "wordmark": "", "logo": "", "icons_dir": "" },
+  "colors": {},
+  "fonts": {},
+  "voice": { "ref": "" },
+  "paths": { "projects_dir": "~/Videos/video-pipelines", "venvs": "~/.local/share/video-pipelines" },
+  "audio": {},
+  "language": "auto"
+}

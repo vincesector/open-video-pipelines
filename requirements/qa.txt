@@ -1,0 +1,10 @@
+# QA tools (scripts/qa). dead_frames.py and smooth_motion.py need only numpy plus ffmpeg/ffprobe.
+# the loudness audit (scripts/audio/soundkit audit) needs pyloudnorm. beat_grid.py needs librosa and its stack; the pins below are the known-good set (any platform,
+# no MLX needed). Put them in <paths.venvs>/venvs/mlxaudio or any venv and run beat_grid.py with it.
+numpy==2.4.6
+librosa==0.11.0
+scipy==1.17.1
+soundfile==0.14.0
+numba==0.67.0
+scikit-learn==1.9.1
+pyloudnorm==0.1.1
