@@ -36,6 +36,11 @@ type Props = {
   x?: number;
   /** Vertical centre, normalized. */
   y?: number;
+  /** 'left': x is the mark's left edge instead of its centre (a corner bug held to the safe margin). */
+  anchor?: 'centre' | 'left';
+  /** Mark height as a fraction of frame height; default the layout's logo size. A corner bug is about 0.4 of it. */
+  size?: number;
+  /** 0 starts fully in, for a mark that is part of frame zero. */
   inFrames?: number;
   outFrames?: number;
 };
@@ -50,7 +55,8 @@ type Props = {
 const BrandMark: React.FC<{size: number}> = ({size}) => {
   const src = logoSrc();
   if (src) {
-    return <Img src={src} style={{height: `${size * 100}vh`, width: 'auto', objectFit: 'contain'}} />;
+    // A wide wordmark at full logo height would span most of the frame; cap its width.
+    return <Img src={src} style={{height: `${size * 100}vh`, width: 'auto', maxWidth: '36vw', objectFit: 'contain'}} />;
   }
   const name = markText();
   if (!name) return null;
@@ -95,6 +101,8 @@ export const LogoCard: React.FC<Props> = ({
   side = 'left',
   x,
   y,
+  anchor = 'centre',
+  size,
   inFrames = 12,
   outFrames = 10,
 }) => {
@@ -107,11 +115,14 @@ export const LogoCard: React.FC<Props> = ({
     return null;
   }
 
-  const enter = interpolate(frame, [from, from + inFrames], [0, 1], {
-    easing: Easing.bezier(0.22, 1, 0.36, 1),
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
+  const enter =
+    inFrames > 0
+      ? interpolate(frame, [from, from + inFrames], [0, 1], {
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : 1;
   const exit = interpolate(frame, [to - outFrames, to], [1, 0], {
     easing: Easing.bezier(0.4, 0, 1, 1),
     extrapolateLeft: 'clamp',
@@ -124,7 +135,7 @@ export const LogoCard: React.FC<Props> = ({
         position: 'absolute',
         top: `${ay * 100}%`,
         left: `${(side === 'left' || L.logo.direction === 'row' ? ax : 1 - ax) * 100}%`,
-        transform: 'translate(-50%, -50%)',
+        transform: anchor === 'left' ? 'translate(0, -50%)' : 'translate(-50%, -50%)',
         display: 'flex',
         flexDirection: L.logo.direction,
         gap: L.logo.gap,
@@ -133,7 +144,7 @@ export const LogoCard: React.FC<Props> = ({
     >
       {logos.length === 0 ? (
         <div style={{opacity: Math.min(enter, exit)}}>
-          <BrandMark size={L.logo.size} />
+          <BrandMark size={size ?? L.logo.size} />
         </div>
       ) : null}
       {logos.map((logo, i) => {

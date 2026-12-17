@@ -541,14 +541,17 @@ Applies whenever this pipeline puts a sound on the video. Music stays off here: 
 5. **The template's render is not delivery-clean out of the box.** Found
    while integration-testing the zoom/music wiring, present on a totally
    vanilla render with no zooms and no music -- not caused by either. Every
-   `pnpm run draft` / `pnpm run render` output so far has needed
-   `verify_delivery.py --fix-color` (wrong `bt470bg` matrix, not `bt709`) and
-   has a consistent ~40ms / ~1.3-frame audio offset against `cut.mp4` that
+   `pnpm run draft` / `pnpm run render` output used to need
+   `verify_delivery.py --fix-color` (Remotion's default BT.601 matrix, not
+   `bt709`; the template now renders with `--color-space=bt709`, and
+   `--fix-color` converts the matrix rather than re-tagging it, since a new tag
+   on BT.601 pixels shifts every colour) and has a consistent ~40ms / ~1.3-frame audio offset against `cut.mp4` that
    `--fix-color`/`--fix-audio` cannot touch (no drift across windows, so it's
    a fixed offset, not desync creeping in -- likely AAC encoder priming
    compounding between `assemble_cut.py`'s encode of `cut.mp4` and Remotion's
    own encode of the render, but not root-caused here). Always run
-   `--fix-color` before showing the user a render. The sync offset is a real,
+   `verify_delivery.py` (with `--fix-color` if the matrix check fails) before
+   showing the user a render. The sync offset is a real,
    separate bug in the shared cut/render pipeline, out of scope for this
    skill's own scripts -- flag it rather than silently shipping a render that
    fails `verify_delivery.py`'s sync check.

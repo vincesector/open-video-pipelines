@@ -85,6 +85,7 @@ talking-head footage, see that script's docstring.
 **Extra mechanical checks (run them on every render):**
 
 - Deliver yuv420p, bt709, limited range. Remotion often writes `yuvj420p`, which plays BLANK in QuickTime: re-encode and `ffprobe` before showing anything.
+- Render with `--color-space=bt709` (the template's `remotion.config.ts` sets it). Remotion 4's default encodes BT.601 pixels with no matrix tag, so a player or a bt709 export shifts every colour by 4 to 7 dE00. The render's `color_space` must read `bt709` before any export, and `python3 scripts/qa/accent_drift.py <final.mp4> --accent <hex> --frame <N>` on a frame with a flat brand-colour area must PASS. Never re-tag a matrix without converting it.
 - Blank-frame scan: per-frame pixel standard deviation, flag any frame under 60 percent of the median. Also compare the output file size to similar renders: a missing texture renders empty without an error.
 - Machine-check that every `interpolate` input range is strictly increasing.
 - ffmpeg hygiene: subtitles last in the filter chain, 30 ms audio fades at joins, `setpts` alignment for overlays, SRT written on the output timeline.

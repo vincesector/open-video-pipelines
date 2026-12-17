@@ -5,8 +5,8 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "check": "tsc --noEmit",
-    "render": "remotion render src/index.ts Edit ../renders/final.mp4 --codec=h264 --crf=18",
-    "draft": "remotion render src/index.ts Edit ../renders/draft.mp4 --codec=h264 --crf=28 --scale=0.5"
+    "render": "remotion render src/index.ts Edit ../renders/final.mp4 --codec=h264 --crf=18 --color-space=bt709",
+    "draft": "remotion render src/index.ts Edit ../renders/draft.mp4 --codec=h264 --crf=28 --scale=0.5 --color-space=bt709"
   },
   "dependencies": {
     "@remotion/cli": "4.0.540",

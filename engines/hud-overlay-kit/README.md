@@ -22,7 +22,7 @@ transcript (whisper word timings)
 
 ```bash
 pnpm start                                                # Remotion studio
-pnpm exec remotion render src/index.ts AutoDemo out/auto.mp4
+pnpm exec remotion render src/index.ts AutoDemo out/auto.mp4 --color-space=bt709
 ```
 
 Compositions: `AutoDemo` (planner end-to-end), `Demo` (hand-authored beats),

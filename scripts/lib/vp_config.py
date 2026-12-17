@@ -175,6 +175,7 @@ def set_values(pairs):
 HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 FONT_FILE = re.compile(r"\.(ttf|otf|woff2?)$", re.I)
 FONT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 \-]*$")
+SVG_TEXT = re.compile(r"<(?:\w+:)?text\b")
 
 
 def _lum(h):
@@ -223,6 +224,12 @@ def validate_kit(kit_dir):
     hc = data.get("captions", {}).get("highlight_color")
     if hc and not HEX.match(str(hc)):
         fail(f"captions.highlight_color = {hc!r} is not a hex colour")
+    cc = data.get("captions", {}).get("case")
+    if cc and cc not in ("sentence", "lower", "upper", "title"):
+        fail(f"captions.case = {cc!r} is not one of sentence, lower, upper, title")
+    mw = data.get("captions", {}).get("max_words_per_line")
+    if mw not in (None, "") and not (isinstance(mw, int) and not isinstance(mw, bool) and mw > 0):
+        fail(f"captions.max_words_per_line = {mw!r} is not a whole number above 0")
 
     text = colors.get("text")
     for other in ("base", "panel"):
@@ -249,6 +256,10 @@ def validate_kit(kit_dir):
         v = b.get(k)
         if v:
             (ok if (assets / v).is_file() else fail)(f"brand.{k} file assets/{v}" + ("" if (assets / v).is_file() else " not found"))
+            # An SVG drawn as an image cannot see web fonts, so live text renders in a fallback face.
+            if (assets / v).is_file() and v.lower().endswith(".svg") and SVG_TEXT.search((assets / v).read_text(errors="replace")):
+                fail(f"brand.{k} assets/{v} contains live <text>, which renders in a fallback font: "
+                     "convert the text to outlines (paths) and save again (see brand/SCHEMA.md)")
     if b.get("icons_dir"):
         (ok if (assets / b["icons_dir"]).is_dir() else fail)(f"brand.icons_dir assets/{b['icons_dir']}" + ("" if (assets / b["icons_dir"]).is_dir() else " not found"))
     if not b.get("name"):

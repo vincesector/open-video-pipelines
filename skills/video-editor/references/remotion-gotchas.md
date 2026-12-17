@@ -72,13 +72,15 @@ Also: blurred `box-shadow`/`drop-shadow` ghosts as a visible halo in alpha rende
 Draft (fast, for the Gate 3 sweep):
 
 ```
-npx remotion render <Comp> renders/draft.mp4 --codec h264 --crf 28 --x264-preset ultrafast --scale 0.5
+npx remotion render <Comp> renders/draft.mp4 --codec h264 --crf 28 --x264-preset ultrafast --scale 0.5 --color-space=bt709
 ```
 
 Final (quality, for delivery):
 
 ```
-npx remotion render <Comp> renders/final.mp4 --codec h264 --crf 18 --x264-preset slower
+npx remotion render <Comp> renders/final.mp4 --codec h264 --crf 18 --x264-preset slower --color-space=bt709
 ```
+
+`--color-space=bt709` is not optional: Remotion 4's default encodes BT.601 with no matrix tag, and players read it as BT.709, so every colour shifts (4 to 7 dE00 on saturated brand colours).
 
 Renders launch ONLY via `run_in_background` Bash from the main session, never inside a subagent. A subagent's background jobs die when its turn ends, which is exactly how a past render silently lost an hour of wall-clock time.

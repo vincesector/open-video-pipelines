@@ -20,7 +20,7 @@ done
 fi
 # 8 renders ~1.2x faster than 4; a matte job running anywhere on the
 # machine means memory is tight, so drop back to 4.
-mkdir -p renders; ( cd remotion && npx remotion render src/index.ts Edit "../renders/$NAME.mp4" --codec=h264 --concurrency="${REMOTION_CONCURRENCY:-$(pgrep -f matte_frames.py >/dev/null && echo 4 || echo 8)}" 2>&1 | grep -E "Encoded|Error" | tail -1 )
+mkdir -p renders; ( cd remotion && npx remotion render src/index.ts Edit "../renders/$NAME.mp4" --codec=h264 --color-space=bt709 --concurrency="${REMOTION_CONCURRENCY:-$(pgrep -f matte_frames.py >/dev/null && echo 4 || echo 8)}" 2>&1 | grep -E "Encoded|Error" | tail -1 )
 ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -show_entries format=duration -of csv=p=0 "renders/$NAME.mp4" | tr '\n' ' '; echo
 mkdir -p qa_frames; rm -f qa_frames/*.png
 ffmpeg -v error -y -i "renders/$NAME.mp4" -vf "fps=1,scale=150:-1" qa_frames/s_%03d.png; magick montage qa_frames/s_*.png -tile 17x -geometry +2+2 -background "#111" qa_frames/sweep-1fps.png 2>/dev/null || true

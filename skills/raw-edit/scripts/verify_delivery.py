@@ -6,10 +6,12 @@ file, after everything else is done. These are the four checks visible in
 EDVID's own agent output, reproduced with ffmpeg filters that are already on
 this machine. No API keys, no cloud.
 
-  1. COLOUR PRIMARIES. Remotion/ffmpeg can emit bt470bg (PAL) primaries. It
-     looks fine locally and ships wrong colour. Detected here and re-stamped,
-     because "the colour you approved in Fase 1 slipping at the last step" is
-     the exact failure it prevents.
+  1. COLOUR MATRIX. Remotion 4's default encodes BT.601 pixels and leaves the
+     matrix untagged (or tags bt470bg); players read it as BT.709 and every
+     colour shifts (4 to 7 dE00 on saturated colours). The template renders
+     with --color-space=bt709; anything else is caught here and CONVERTED,
+     never just re-tagged, because a new tag on the same pixels is the same
+     shift.
   2. LOUDNESS. Platforms normalise to about -14 LUFS. Deliver louder and they
      turn you down, quieter and you sound weak next to everything else.
      Measured with ebur128, reported with true peak.
@@ -48,22 +50,24 @@ def run(cmd):
 
 def probe_color(path):
     r = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-             "stream=color_primaries,color_transfer,color_space,pix_fmt",
+             "stream=color_primaries,color_transfer,color_space,color_range,pix_fmt",
              "-of", "json", path])
     try:
         s = json.loads(r.stdout)["streams"][0]
     except Exception:
         return {}
-    return {k: s.get(k) for k in ("color_primaries", "color_transfer", "color_space", "pix_fmt")}
+    return {k: s.get(k) for k in ("color_primaries", "color_transfer", "color_space", "color_range", "pix_fmt")}
 
 
 def check_color(path):
     c = probe_color(path)
     prim, trc, spc = c.get("color_primaries"), c.get("color_transfer"), c.get("color_space")
-    # unspecified is tolerated (players assume bt709 for HD); a WRONG explicit
-    # tag is the dangerous case, because players believe it.
-    bad = [(k, v) for k, v in (("primaries", prim), ("transfer", trc), ("matrix", spc))
+    # Unspecified primaries and transfer are tolerated (players assume bt709 for HD). The matrix is not:
+    # an untagged Remotion render holds BT.601 pixels, so only an explicit bt709 matrix passes.
+    bad = [(k, v) for k, v in (("primaries", prim), ("transfer", trc))
            if v not in (None, "unknown", "unspecified", "bt709", "iec61966-2-1")]
+    if spc != "bt709":
+        bad.append(("matrix", spc or "untagged"))
     return {
         "check": "colour",
         "pass": not bad,
@@ -73,10 +77,18 @@ def check_color(path):
 
 
 def fix_color(path, out_path):
-    """Re-stamp to bt709/tv without re-encoding video where possible."""
+    """Convert the video to the bt709 matrix, tv range, and tag it so. Audio is copied.
+
+    The source matrix is read from the tag; an untagged one is Remotion's v4 default, BT.601.
+    """
+    c = probe_color(path)
+    src = "bt2020" if c.get("color_space") == "bt2020nc" else "bt601"
+    rng = "full" if c.get("color_range") in ("pc", "jpeg") else "tv"
     r = run(["ffmpeg", "-v", "error", "-y", "-i", path,
-             "-c", "copy", "-color_primaries", "bt709", "-color_trc", "bt709",
-             "-colorspace", "bt709", "-color_range", "tv", out_path])
+             "-vf", f"scale=in_color_matrix={src}:in_range={rng}:out_color_matrix=bt709:out_range=tv,format=yuv420p",
+             "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-c:a", "copy",
+             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
+             "-movflags", "+faststart", out_path])
     return r.returncode == 0
 
 
@@ -196,7 +208,7 @@ def main():
                     help="the file this was rendered FROM (the cut), for sync correlation.\n"
                          "NOT the original source: a cut is non-contiguous and will never correlate.")
     ap.add_argument("--fps", type=float, default=30)
-    ap.add_argument("--fix-color", action="store_true", help="re-stamp bt709 in place if wrong")
+    ap.add_argument("--fix-color", action="store_true", help="convert to the bt709 matrix in place if wrong")
     ap.add_argument("--fix-sync", action="store_true",
                     help="shift audio by the measured offset. Only valid when the offset is\n"
                          "CONSTANT (low spread); drift needs a different fix and is refused.")
@@ -290,7 +302,7 @@ def main():
         if fix_color(a.render, tmp):
             Path(tmp).replace(a.render)
             results[0] = check_color(a.render)
-            results[0]["fixed"] = "re-stamped to bt709/tv"
+            results[0]["fixed"] = "converted to bt709/tv"
 
     if a.json:
         print(json.dumps(results, indent=2))

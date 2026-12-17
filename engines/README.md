@@ -25,7 +25,7 @@ video doesn't need every graphic hand-placed.
 
 ```bash
 pnpm start                                    # opens Remotion Studio
-pnpm exec remotion render src/index.ts AutoDemo out/auto.mp4
+pnpm exec remotion render src/index.ts AutoDemo out/auto.mp4 --color-space=bt709
 ```
 
 **Key doc file.** `PIPELINE.md` walks the whole flow from shooting the footage through

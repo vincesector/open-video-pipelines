@@ -61,7 +61,8 @@ Ask once and remember the answer; ask again only when the user asks to change st
    6. Ask for what is missing in one short message, not one question at a time. Typical gaps: no wordmark,
       no dark-background logo variant, no caption style, no sound preference, no Never rules. Anything still
       unknown goes under "Still to make" in `BRAND.md`.
-   7. Validate: `python3 scripts/lib/vp_config.py --validate-kit <kit_dir>`. Fix every FAIL.
+   7. Validate: `python3 scripts/lib/vp_config.py --validate-kit <kit_dir>`. Fix every FAIL. An SVG wordmark
+      with live `<text>` fails: ask the user for an outlined export (or a PNG), see `brand/SCHEMA.md`.
    8. Confirm with the user: summarise the palette (with hex), fonts, wordmark placement, caption style and
       Never list in a few lines and wait for approval or corrections.
    9. Record it: `python3 scripts/lib/vp_config.py --set brand.kit_dir=<kit_dir> brand.kit_status=configured brand.kit_asked_at=<today>`.

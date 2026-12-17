@@ -69,13 +69,15 @@ echo "base keyframes: head copy $([ "$K0" -gt 0 ] && echo "0-$((K0-1))" || echo 
 WORK=$(mktemp -d -t patch)
 # 8 renders ~1.2x faster than 4; a matte job running anywhere on the
 # machine means memory is tight, so drop back to 4.
-( cd remotion && "$NPX" remotion render src/index.ts Edit "$WORK/patch.mp4" --frames="$RC-$RD" --codec=h264 --concurrency="${REMOTION_CONCURRENCY:-$(pgrep -f matte_frames.py >/dev/null && echo 4 || echo 8)}" ${EXTRA[@]+"${EXTRA[@]}"} 2>&1 | grep -E 'Encoded|Error' | tail -1 )
+( cd remotion && "$NPX" remotion render src/index.ts Edit "$WORK/patch.mp4" --frames="$RC-$RD" --codec=h264 --color-space=bt709 --concurrency="${REMOTION_CONCURRENCY:-$(pgrep -f matte_frames.py >/dev/null && echo 4 || echo 8)}" ${EXTRA[@]+"${EXTRA[@]}"} 2>&1 | grep -E 'Encoded|Error' | tail -1 )
 [ "$(count_frames "$WORK/patch.mp4")" -eq "$PATCH_N" ] || { echo "patch has $(count_frames "$WORK/patch.mp4") frames, expected $PATCH_N"; exit 2; }
 
 # Stream copy only works between files with identical encoder parameters. A base
 # that came out of an ffmpeg splice (limited-range yuv420p, 1/15360 timebase) breaks
 # the junction timestamps against a Remotion patch (full-range yuvj420p, 1/90000).
-sig() { ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,profile,pix_fmt,has_b_frames,time_base,r_frame_rate,width,height -of csv=p=0 "$1"; }
+# The colour tags are in the signature too: a base rendered with Remotion's old default (BT.601, untagged)
+# spliced to a BT.709 patch would shift every colour at the junction.
+sig() { ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,profile,pix_fmt,has_b_frames,time_base,r_frame_rate,width,height,color_space,color_range -of csv=p=0 "$1"; }
 if [ "$(sig "$BASE")" != "$(sig "$WORK/patch.mp4")" ]; then
   echo "base and patch have different encoder parameters:"; echo "  base:  $(sig "$BASE")"; echo "  patch: $(sig "$WORK/patch.mp4")"
   echo "The base must be a Remotion render of this project (or an earlier patch_render output). Do one full render, then patch that."

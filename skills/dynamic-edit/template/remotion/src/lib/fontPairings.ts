@@ -59,10 +59,15 @@ export const fontPairings: Record<FontPairingId, FontPairing> = {
     exactAssetsAvailable: false,
   },
   // The user's own caption and emphasis faces from brand.json (house default: Poppins + Instrument Serif).
+  // Getters: brand.ts swaps in the family name the font module registers once it loads.
   brand: {
-    baseFamily: captionFamily,
+    get baseFamily() {
+      return captionFamily;
+    },
     baseWeight: 700,
-    emphasisFamily,
+    get emphasisFamily() {
+      return emphasisFamily;
+    },
     emphasisWeight: 400,
     emphasisStyle: 'italic',
     exactAssetsAvailable: true,

@@ -76,6 +76,12 @@ the distilled list of what is enforced. If the user config (`python3 scripts/lib
   with `scale=in_range=<full|tv as read>:in_color_matrix=bt709:out_range=tv:out_color_matrix=bt709,format=yuv420p`,
   tag tv range with bt709 primaries and matrix, verify with ffprobe, and compare a face-patch mean
   against the cut (within about 2 points). Never use a bt601 matrix.
+- Render with `--color-space=bt709` (the template's `remotion.config.ts` sets it too). Remotion 4's default
+  encodes BT.601 pixels with no matrix tag, and the bt709 export above then shifts every colour (the house
+  accent lands 6 dE00 off). Before exporting, ffprobe the render: `color_space` must read `bt709`. After it,
+  `python3 scripts/qa/accent_drift.py <final.mp4> --accent <colors.accent> --frame <a frame with a flat
+  accent area>` must PASS (under 2 dE00). Never fix a colour by re-tagging alone: a tag change without a
+  matrix conversion is the same shift.
 - QA before the user sees it: 5 fps sweep around every cut and every scene/overlay entry and exit;
   nothing on the speaker's face; no black frames; SFX audible but low; and an A-B-A flicker detector over
   the whole render (grayscale 320 px; frame i flagged if diff(i,i-1) > 0.6 and diff(i+1,i) > 0.6

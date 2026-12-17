@@ -302,6 +302,10 @@ MI=$(python3 -c "import json,sys; d=json.loads(sys.argv[1]); print(f\"measured_I
 # The range conversion follows what the render carries: a full-range render is scaled to tv range, a render that is
 # already tv range (what this Remotion version writes) is only tagged. Scaling a tv-range render again lifts the
 # blacks and dims the whites, which costs every text contrast on screen.
+# The export reads the render with the BT.709 matrix, so the render must be encoded BT.709 (the template's
+# remotion.config.ts and render_and_qa.sh's --color-space=bt709); Remotion's v4 default is BT.601, untagged.
+RCS=$(ffprobe -v error -select_streams v:0 -show_entries stream=color_space -of default=nw=1:nk=1 "$RENDER")
+[ "$RCS" = bt709 ] || die "the render's matrix is ${RCS:-untagged}, not bt709; exporting it as bt709 would shift every colour"
 RR=$(ffprobe -v error -select_streams v:0 -show_entries stream=color_range -of default=nw=1:nk=1 "$RENDER")
 case "$RR" in pc|jpeg|full) IN_RANGE=full ;; *) IN_RANGE=tv ;; esac
 echo "  render colour range: ${RR:-untagged} (read as $IN_RANGE)"
@@ -316,6 +320,13 @@ echo "  demo.mp4: $TAGS"
 NF=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['durationInFrames'])" "$P/remotion/plan.json")   # raw frames plus the end card
 [ "$TAGS" = "h264 yuv420p bt709 tv bt709 bt709 1080x1920 $NF" ] || die "delivery tags or frame count wrong: $TAGS (want 1080x1920, $NF frames)"
 gate "colour tags h264 yuv420p bt709 tv, 1080x1920, $NF frames"
+# The end card's accent line, decoded as a player does, against colors.accent: every third frame of the last 25
+# (the line is 6 px tall and floats, so one frame reads 0.3 to 1.7 when the chain is right; a matrix mismatch reads 6).
+ACCENT=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['colors']['accent'])" "$P/remotion/brand.json")
+DRIFT=$(python3 "$REPO/scripts/qa/accent_drift.py" "$OUT/demo.mp4" --accent "$ACCENT" --frames "$((NF - 25))-$((NF - 1)):3" --max 2) || { echo "  $DRIFT"; die "the delivered accent drifts more than dE00 2"; }
+echo "  $DRIFT"
+DE=${DRIFT##*dE00 }
+gate "delivered accent ${DE%% *} dE00 from $ACCENT (gate 2)"
 # The audit needs pyloudnorm, which no install.sh venv carries yet, so uv supplies its deps here.
 uv run -q --no-project --python 3.11 --with numpy==2.2.6 --with scipy==1.17.1 --with soundfile==0.14.0 --with pyloudnorm==0.1.1 \
   python3 "$REPO/scripts/audio/soundkit/soundkit.py" audit "$OUT/demo.mp4" || die "sound audit failed"

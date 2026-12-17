@@ -60,7 +60,7 @@ fi
 
 last_beat_time=0
 
-npx remotion render "$COMPOSITION_ID" "$OUTPUT_FILE" "${EXTRA_ARGS[@]}" 2>&1 | while IFS= read -r line; do
+npx remotion render "$COMPOSITION_ID" "$OUTPUT_FILE" --color-space=bt709 "${EXTRA_ARGS[@]}" 2>&1 | while IFS= read -r line; do
     echo "$line" >> "$LOG_FILE"
     if [[ "$line" =~ [0-9]+/[0-9]+ ]] || [[ "$line" == *"Rendered"* ]]; then
         now=$(date +%s)

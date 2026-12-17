@@ -1,7 +1,7 @@
 # path<TAB>sha256<TAB>source<TAB>licence. Every binary, SVG, font and audio file in the
 # export must be listed here. Maintained with: python3 tools/leak_scan.py --update-allowlist DIR ...
-brand/example/assets/wordmark.svg	9446ed0018efa3879a779871f353ab5949bac3e31b7ca23fae7b461dc14a4206	example wordmark made for this repo	MIT
-demo/fixtures/kit-test/assets/wordmark.svg	dc765288cefe7c0756b14ea31c016ba151e55e070ad7f51e72358d3863628573	fake test wordmark made for this repo	MIT
+brand/example/assets/wordmark.svg	deaac10aae0ff4999ec627bb9ee1c019b8fd6cae4aa1f69528e7978fbd260321	example wordmark made for this repo, text outlined from Anton (OFL; outlined artwork is not covered by the OFL)	MIT
+demo/fixtures/kit-test/assets/wordmark.svg	b5d7aec0fb7887c9e61c76dbd67fdde7d4adf2a3e73b77dc068eaf12926d44f2	fake test wordmark made for this repo, text outlined from Playfair Display Italic (OFL; outlined artwork is not covered by the OFL)	MIT
 demo/scene/assets/barn.png	e2d7d00055d188af7e946dacdb52df161540bf13070855ed1f261b70ceec94dc	generated with an image model for this demo	MIT
 demo/scene/assets/cow.png	9a6d0be66abe930d132b1d78139c7c14af6161b21b1a23e8a7814417d2921dba	generated with an image model for this demo	MIT
 demo/scene/assets/field.png	be68b8da1550c3029f779ea1b1505437647593a6557cda729f8ad4b8f8cfc941	generated with an image model for this demo	MIT

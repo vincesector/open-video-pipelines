@@ -41,13 +41,13 @@ Check a kit with `python3 scripts/lib/vp_config.py --validate-kit <dir>`.
 | `shape.vignette` | `inner_pct`: where the vignette starts. |
 | `shape.text` | Emphasis scale, newest-word alpha, label alpha. |
 | `brand.name` | Display name, used as the wordmark text when no wordmark file is set. |
-| `brand.wordmark` | File name in `assets/` (SVG or PNG with transparency). Must exist. |
+| `brand.wordmark` | File name in `assets/` (SVG or PNG with transparency). Must exist. An SVG must have its text converted to outlines (see below). |
 | `brand.logo` | File name in `assets/` for the profile picture or mark. Must exist if set. |
 | `brand.icons_dir` | Folder name inside `assets/` holding the icon set. Must exist if set. |
-| `captions.style` | `word-pop`, `karaoke`, `block` or free text describing the look. |
-| `captions.case` | `sentence`, `lower`, `upper` or `title`. |
-| `captions.highlight_color` | Hex colour of the active or emphasised word. |
-| `captions.max_words_per_line` | Integer line cap. |
+| `captions.style` | `word-pop`, `karaoke`, `block` or free text describing the look (read by the agent, not the renderer). |
+| `captions.case` | `sentence` (words as transcribed), `lower`, `upper` or `title`. Left out: the house look (kinetic captions in capitals, running captions as transcribed). |
+| `captions.highlight_color` | Hex colour of the emphasised word. Left out: `colors.accent`. |
+| `captions.max_words_per_line` | Whole number, the most words on one caption line. Left out: lines wrap by width only. |
 | `sound.feel` | One sentence on how the sound should feel. |
 | `sound.sfx_family` | Names of sound-kit families to prefer. |
 | `sound.music` | `none`, or a description or path of the music bed. |
@@ -60,7 +60,22 @@ Check a kit with `python3 scripts/lib/vp_config.py --validate-kit <dir>`.
 - A font value is either a Google Fonts family name (letters, digits, spaces, hyphens) or a `.ttf`, `.otf`,
   `.woff` or `.woff2` file that exists in `assets/`.
 - `brand.wordmark`, `brand.logo` and `brand.icons_dir`, when set, exist under `assets/`.
+- An SVG `brand.wordmark` or `brand.logo` has no live `<text>` element. The renderer draws the mark as an
+  image, and an SVG drawn as an image cannot use web fonts, so live text silently renders in a fallback face
+  (Georgia, Times, Helvetica). The validator fails the kit until the text is outlined. To fix it, open the SVG
+  in your design tool, convert the text to outlines and save again: Inkscape **Path > Object to Path**,
+  Illustrator **Type > Create Outlines**, Figma **Flatten** (Cmd/Ctrl+E) before exporting. Check the result
+  has no `<text` left: `grep -c '<text' assets/wordmark.svg` prints 0. A PNG with transparency also works.
+- `captions.case` is one of the four values above and `captions.max_words_per_line` is a whole number above 0.
 - `never` is a list of strings.
+
+## Fonts at render time
+
+The template loads each font by its Google Fonts name and uses the family name the font package registers,
+which is not always the same text (`Source Sans 3` registers as `Source Sans Three`). The display face loads
+upright and the emphasis face italic. `./selftest.sh` fails, naming the font, when a face did not load. A
+font file in `assets/` passes the validator but is not loaded by the template yet, so the selftest fails on
+it: use a Google Fonts name.
 
 ## Config keys (in your config file, not in brand.json)
 

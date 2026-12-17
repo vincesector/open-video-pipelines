@@ -32,7 +32,8 @@ Open-licence faces only (Google Fonts), or font files you may redistribute in `a
 - Sizes, weights, letter spacing, case:
 
 ## Wordmark
-- File (in `assets/`):
+- File (in `assets/`). An SVG must have its text converted to outlines, or it renders in a fallback font
+  (see `brand/SCHEMA.md`, Rules the validator enforces):
 - Where it appears (intro, outro, corner bug, never on the speaker):
 - Clear space and minimum size:
 - Allowed colours (on dark, on light):

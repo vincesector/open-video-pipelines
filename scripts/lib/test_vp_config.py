@@ -135,3 +135,15 @@ def test_shipped_kits_validate():
 
 def test_contrast_known_values():
     assert round(vp_config.contrast("#000000", "#FFFFFF"), 1) == 21.0
+
+
+def test_validate_kit_fails_on_svg_text(tmp_path):
+    kit = _kit(tmp_path)
+    (kit / "assets" / "wm.svg").write_text(
+        "<svg xmlns='http://www.w3.org/2000/svg'><text x='0' y='20'>Kit</text></svg>")
+    ok, lines = vp_config.validate_kit(kit)
+    assert not ok
+    assert any(l.startswith("FAIL brand.wordmark") and "<text>" in l and "outlines" in l for l in lines), lines
+    (kit / "assets" / "wm.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'><path d='M0 0h10v10z'/></svg>")
+    ok, lines = vp_config.validate_kit(kit)
+    assert ok, lines

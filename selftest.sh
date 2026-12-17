@@ -30,11 +30,15 @@ echo "[2/4] install"
 ( cd "$WORK/project/remotion" && "${PNPM[@]}" install --silent >"$WORK/install.log" 2>&1 ) || { tail -20 "$WORK/install.log"; die "pnpm install failed"; }
 
 echo "[3/4] render"
-( cd "$WORK/project/remotion" && "${PNPM[@]}" exec remotion render src/selftest/index.ts Selftest "$WORK/raw.mp4" --codec=h264 --crf=18 --concurrency=4 >"$WORK/render.log" 2>&1 ) || { tail -30 "$WORK/render.log"; die "remotion render failed"; }
+( cd "$WORK/project/remotion" && "${PNPM[@]}" exec remotion render src/selftest/index.ts Selftest "$WORK/raw.mp4" --codec=h264 --crf=18 --color-space=bt709 --concurrency=4 >"$WORK/render.log" 2>&1 ) || { tail -30 "$WORK/render.log"; die "remotion render failed"; }
 
 echo "[4/4] export and check"
 # House delivery conversion: deliver yuv420p, bt709, tv range. Scale from full range only when the render
 # says it is full range; scaling a tv-range render again lifts the blacks and dims the whites.
+# The export reads the render with the BT.709 matrix, so the render must be encoded BT.709 (remotion.config.ts
+# and --color-space=bt709). Remotion's v4 default encodes BT.601 and leaves the matrix untagged.
+RCS=$(ffprobe -v error -select_streams v:0 -show_entries stream=color_space -of default=nw=1:nk=1 "$WORK/raw.mp4")
+[ "$RCS" = bt709 ] || die "the render's matrix is ${RCS:-untagged}, not bt709; exporting it as bt709 would shift every colour"
 RR=$(ffprobe -v error -select_streams v:0 -show_entries stream=color_range -of default=nw=1:nk=1 "$WORK/raw.mp4")
 case "$RR" in pc|jpeg|full) IN_RANGE=full ;; *) IN_RANGE=tv ;; esac
 ffmpeg -v error -y -i "$WORK/raw.mp4" \
@@ -51,6 +55,11 @@ probe() { ffprobe -v error -count_frames -select_streams v:0 -show_entries "stre
 [ "$(probe color_range)" = tv ] || fail "color_range is $(probe color_range), want tv"
 [ "$(probe nb_read_frames)" = 150 ] || fail "frames is $(probe nb_read_frames), want 150"
 [ "$(probe width)x$(probe height)" = 1920x1080 ] || fail "size is $(probe width)x$(probe height), want 1920x1080"
+
+# Colour gate: the end card's accent (the "End frame" text, and the mark's accent when a kit has one), decoded
+# as a player does, against colors.accent. A matrix mismatch anywhere in the chain lands 4 to 7 dE00 off.
+ACCENT=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['colors']['accent'])" "$WORK/project/remotion/brand.json")
+python3 "$REPO/scripts/qa/accent_drift.py" "$OUT/selftest.mp4" --accent "$ACCENT" --max 2 || fail "the delivered accent drifts more than dE00 2 from $ACCENT"
 
 for t in 0 2.2 4.5; do
   ffmpeg -v error -y -ss "$t" -i "$OUT/selftest.mp4" -frames:v 1 "$OUT/still_${t}s.png" || fail "could not grab still at ${t}s"

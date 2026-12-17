@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "remotion studio",
-    "render": "remotion render"
+    "render": "remotion render --color-space=bt709"
   },
   "dependencies": {
     "@remotion/cli": "4.0.380",

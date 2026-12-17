@@ -67,6 +67,8 @@ On horizontal (16:9) full-screen scenes, the main card/panel must NOT run nearly
 
 Pieces cut from the same recording (inserts AND shorts, horizontal AND vertical) must go out through ONE shared final export step (same range/colorspace conversion, same grade, same tags: yuv420p tv bt709). Separate templates with their own exports make one format come out lighter and the other darker from the same footage. Before delivering a batch, put a still of the same source moment from each format side by side and check blacks, skin and whites match. Different videos may differ; the rule is about pieces that share a recording. Grade the footage only, never the graphics.
 
+The render and the export must agree on the colour matrix: Remotion renders BT.709 (`--color-space=bt709`, set in the template's `remotion.config.ts` and `render_and_qa.sh`), and the export reads it with `in_color_matrix=bt709`. Remotion 4's default is BT.601 with no matrix tag, which shifts every colour by 4 to 7 dE00 once a player or the export reads it as BT.709. Check `color_space` reads `bt709` on the render, and run `scripts/qa/accent_drift.py` on the delivered file (`demo/run.sh` and `selftest.sh` do both).
+
 ## HARD RULE: transitions and SFX level
 
 Never use the zigzag / jagged-teeth shutter (panels with teeth closing from top and bottom). It was

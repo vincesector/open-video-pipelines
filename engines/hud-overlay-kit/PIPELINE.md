@@ -164,7 +164,7 @@ result to `DepthStack` as `subject`.
 ```
 
 ```bash
-pnpm exec remotion render src/index.ts AutoDemo out/final.mp4
+pnpm exec remotion render src/index.ts AutoDemo out/final.mp4 --color-space=bt709
 ```
 
 ---

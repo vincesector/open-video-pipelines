@@ -21,12 +21,14 @@ One signature colour, mint, used for emphasis only. Everything else is quiet.
 - Alert `#FF6B6E`: losses, warnings, errors only.
 - Secondary `#8C7BFF`: the second series in a chart or comparison.
 - Highlight `#FFD23F`: a marker behind one word or number, at most once per scene.
-- Rules: at most one accent and one other colour per scene; no gradients except the lower scrim.
+- Rules: at most one accent and one other colour per scene. Gradients only in two places: the soft
+  background plate (base to panel, with blurred colour orbs) and the caption scrim, which fades from the
+  caption's side. Never on text, the wordmark or cards.
 
 ## Type
 - Display: Anton, tall and condensed, uppercase, tight tracking, for headlines of 8 words or fewer.
 - Body: Inter, regular and medium, for sentences and labels.
-- Caption: Poppins, semi-bold, for spoken-word captions.
+- Caption: Poppins, bold, for spoken-word captions.
 - Emphasis: Instrument Serif italic, one word per headline at most, scaled 1.22x.
 - Sizes: headline 96 px and up, card value 52 px, card label 22 px at 1080p.
 
