@@ -30,7 +30,8 @@ try:
 except ImportError:
     sys.exit(
         "librosa not found on this python. Run with the venv that has it (requirements/qa.txt):\n"
-        f"  {_VENV_PY} scripts/qa/beat_grid.py <audio>"
+        + ("  vp uv run --with-requirements requirements/qa.txt python scripts/qa/beat_grid.py <audio>" if vp_platform.IS_WINDOWS
+           else f"  {_VENV_PY} scripts/qa/beat_grid.py <audio>")
     )
 
 DROP_WINDOW_S = 1.5  # "sustained" rise window for the drop estimate

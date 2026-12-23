@@ -68,6 +68,7 @@ import snap_edges
 HERE = Path(__file__).resolve().parent
 OBS_EDIT = HERE.parent / "obs-edit"
 ALIGN_DIR = HERE.parent / "align"
+RUN_PY = vp_platform.REPO / "vp.cmd"   # what plan.md tells the reader to run on Windows
 
 DETECT_SYNC_SCRIPTS = {"mouth": OBS_EDIT / "detect_sync_mouth.py", "syncnet": OBS_EDIT / "detect_sync.py"}
 FIX_SYNC_PY = OBS_EDIT / "fix_sync.py"
@@ -687,7 +688,8 @@ def write_plan_md(path, raw, info, keep_ranges, cuts, planned_total, raw_duratio
         for r in restarts:
             status = "applied automatically" if r["auto"] else ("already dropped in keep" if r.get("covered") else "PROPOSED")
             cmd = "" if r["auto"] or r.get("covered") else (
-                f"`python3 {HERE / 'apply_spans.py'} {workdir} --span {r['from']:.3f}:{r['to']:.3f}`")
+                f'`"{RUN_PY}" python "{HERE / "apply_spans.py"}" "{workdir}" --span {r["from"]:.3f}:{r["to"]:.3f}`' if vp_platform.IS_WINDOWS
+                else f"`python3 {HERE / 'apply_spans.py'} {workdir} --span {r['from']:.3f}:{r['to']:.3f}`")
             lines.append(f"| [{fmt_ts(r['from'])}-{fmt_ts(r['to'])}] | {status} | {r['dropped']!r} | {cmd} |")
     else:
         lines.append("None found.")
@@ -905,7 +907,8 @@ def stage_plan(raw, workdir, lang, offset, no_sync, force, script_args=()):
 
     for r in restarts:
         r["covered"] = not any(s < r["to"] - 0.05 and e > r["from"] + 0.05 for s, e in keep_ranges)
-    render_cmd = f"{'vp python' if vp_platform.IS_WINDOWS else 'python3'} {HERE / 'autocut.py'} {raw} --render --workdir {workdir}"
+    render_cmd = (f'"{RUN_PY}" python "{HERE / "autocut.py"}" "{raw}" --render --workdir "{workdir}"' if vp_platform.IS_WINDOWS
+                  else f"python3 {HERE / 'autocut.py'} {raw} --render --workdir {workdir}")
     plan_md_path = workdir / "plan.md"
     write_plan_md(plan_md_path, raw, info, keep_ranges, cuts, planned_total, raw_duration,
                   plan.get("proposed_removals", []), applied_stumbles, fillers, render_cmd, restarts, workdir, cap_cuts)
