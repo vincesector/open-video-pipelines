@@ -10,9 +10,10 @@ The repo ships a complete brand-neutral **house style**: a dark base with a mint
 specific card shapes and motion timings, pacing rules and a sound kit. Every render gets the
 same look and pace until you swap in your own brand through one config file.
 
-Supported platform: **macOS on Apple Silicon** (the transcription models run on MLX).
+Supported platforms: **macOS on Apple Silicon** (transcription runs on MLX) and, new and lightly tested,
+**Windows 10 and 11** (transcription runs on the processor). See [Windows](#windows).
 
-## Quick start
+## Quick start (macOS)
 
 ```bash
 git clone https://github.com/vincesector/open-video-pipelines.git
@@ -22,7 +23,26 @@ cd open-video-pipelines
 ./demo/run.sh           # fetches a public-domain sample clip and runs the full pipeline on it
 ```
 
-Then, in Claude Code:
+## Windows
+
+You do not need to know programming, WSL or the command line.
+
+1. On this page: green **Code** button, **Download ZIP**. Extract it into your Videos folder (not OneDrive).
+2. Double-click `install-windows.cmd`. It shows what it will download, with sizes and licences, and asks once.
+3. When it says "All good", open the folder in a terminal (right-click, **Open in Terminal**) and type `.\vp selftest`.
+
+It needs a 64-bit Intel or AMD PC, 8 GB of memory (16 GB is better) and 13 to 17 GB of free disk. With 8 GB, use the
+smaller install: `install-windows.cmd -Light`. No administrator rights, except to add Microsoft's Visual C++ runtime
+on a PC that lacks it.
+
+Limits: it is slower than on a Mac, transcription on an NVIDIA card is untested, graphics behind the speaker are an
+optional slow extra, and SyncNet does not run. So far it has only been exercised by the automated test in
+`.github/workflows/test.yml`, not on a home PC. If something fails, `.\vp diagnostic` writes a text file with the error and no
+personal data, for you to read and send. Details: [`docs/WINDOWS.md`](docs/WINDOWS.md).
+
+## Using it
+
+In Claude Code:
 
 - "autocut ~/Movies/my-take.mp4": removes silences, flubs and retakes and fixes audio sync. You
   get a pre-cut file.
@@ -49,7 +69,7 @@ renders.
 
 1. **Footage comes in.** autocut cleans a raw take first. dynamic-edit and video-editor expect
    pre-cut footage.
-2. **Word-level transcript.** Parakeet or Whisper (local, on MLX) plus a forced aligner give
+2. **Word-level transcript.** Parakeet or Whisper (local) plus a forced aligner give
    exact word timings. Every cut, caption and zoom keys off them.
 3. **A plan, then a stop.** The skill writes every decision to `plan.json` or `edit.json` and
    waits for you. You can review and edit the plan in edvid.
@@ -103,7 +123,7 @@ most:
 
 ## Requirements
 
-`install.sh` checks for all of these and says what is missing:
+For Windows, see [Windows](#windows). On macOS, `install.sh` checks for all of these and says what is missing:
 
 - macOS on Apple Silicon, ffmpeg and ffprobe, [uv](https://docs.astral.sh/uv/), Node 22 and
   pnpm (via corepack).

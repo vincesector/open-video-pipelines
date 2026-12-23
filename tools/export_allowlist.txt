@@ -10,7 +10,15 @@ AGENTS.md
 CLAUDE.md
 brand/
 install.sh
+install-windows.cmd
+install-windows.ps1
+vp.cmd
 selftest.sh
+selftest.py
+docs/
+tests/
+.github/workflows/
+.gitattributes
 config.example.json
 .gitignore
 style/
@@ -43,6 +51,9 @@ scripts/obs-edit/cut_video.py
 scripts/obs-edit/detect_sync.py
 scripts/obs-edit/detect_sync_mouth.py
 scripts/obs-edit/fix_sync.sh
+scripts/obs-edit/fix_sync.py
+scripts/audio/export_final.py
+scripts/windows/
 scripts/obs-edit/setup_syncnet.sh
 scripts/obs-edit/measure_sync.py
 scripts/obs-edit/tests/

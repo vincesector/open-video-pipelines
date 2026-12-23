@@ -14,6 +14,12 @@ consistent look and pace. You are the agent that runs them for the user; the use
 - `selftest.sh`: renders a 5 second composition in the current style and checks the export format.
 - `brand/`: brand kit template, schema and a filled example. `demo/fixtures/kit-test/`: a fake kit for testing.
 
+## Windows
+
+On Windows read "For the agent" in `docs/WINDOWS.md` first: `python3` and the `.sh` files do not exist there, and every
+command goes through `vp.cmd` in this folder. Some features are optional or missing; the table there says which.
+Never tell the user to turn off a security feature.
+
 ## Config
 
 - `python3 scripts/lib/vp_config.py --json` prints the merged config; `--get a.b` prints one value.

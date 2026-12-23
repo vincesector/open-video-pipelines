@@ -5,6 +5,8 @@ description: Take raw, uncut footage plus a script.md with beat headings and tur
 
 # Raw Edit
 
+On Windows, read "For the agent" in `docs/WINDOWS.md` of this repo first: commands go through `vp.cmd`.
+
 If the user config (`python3 scripts/lib/vp_config.py --get rules_overlay`) names a rules overlay file, read it before planning; its rules win over the defaults here.
 
 ## First run: brand kit
