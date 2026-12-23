@@ -19,8 +19,8 @@
     {"id": "whisper-large-v3-turbo", "label": "Whisper large-v3-turbo, speech model", "licence": "MIT", "download": 1620, "disk": 1630},
     {"id": "align-pt", "label": "Portuguese word-timing model (wav2vec2 XLSR-53)", "licence": "Apache-2.0", "download": 1265, "disk": 1270},
     {"id": "align-en", "label": "English word-timing model (wav2vec2 base 960h)", "licence": "MIT", "download": 360, "disk": 370},
-    {"id": "node-light", "label": "Video renderer packages (Remotion)", "licence": "Remotion licence: free for individuals and small companies, larger companies must buy one", "download": 250, "disk": 700},
-    {"id": "node-full", "label": "Video renderer packages, animation engines and the edvid review app (Remotion)", "licence": "Remotion licence: free for individuals and small companies, larger companies must buy one", "download": 450, "disk": 1500},
+    {"id": "node-light", "label": "Video renderer packages and its headless browser (Remotion)", "licence": "Remotion licence: free for individuals and small companies, larger companies must buy one", "download": 250, "disk": 700},
+    {"id": "node-full", "label": "Video renderer packages, its headless browser, animation engines and the edvid review app (Remotion)", "licence": "Remotion licence: free for individuals and small companies, larger companies must buy one", "download": 450, "disk": 1500},
     {"id": "matting", "files": ["requirements/matte.txt"], "label": "Person cut-out for graphics behind you (Robust Video Matting, PyTorch)", "licence": "GPL-3.0", "download": 500, "disk": 1300},
     {"id": "gpu", "files": ["requirements/whisper-gpu.txt"], "label": "NVIDIA libraries for transcription on the graphics card (UNTESTED)", "licence": "NVIDIA CUDA licence, proprietary", "download": 1300, "disk": 2200},
     {"id": "crisper", "files": ["requirements/crisper.txt"], "label": "CrisperWhisper, word for word transcript", "licence": "NOT VERIFIED, may forbid commercial use: read its model card first", "download": 3300, "disk": 3500}

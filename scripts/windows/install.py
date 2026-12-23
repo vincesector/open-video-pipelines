@@ -151,6 +151,13 @@ def step_node(dirs):
             finally:
                 if made:
                     ws.unlink()
+        # every project would download its own copy of the renderer's browser; this one is shared (VP_BROWSER)
+        shell = data / "tools" / "chrome-headless-shell"
+        if not shell.is_dir():
+            template = REPO / LIGHT_NODE[0]
+            print("fetch    headless browser for the renderer", flush=True)
+            run([*vp_platform.remotion_cmd(template), "browser", "ensure"], cwd=template)
+            shutil.move(template / "node_modules" / ".remotion" / "chrome-headless-shell", shell)
     return go
 
 

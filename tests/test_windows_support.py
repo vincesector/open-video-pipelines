@@ -36,6 +36,16 @@ def test_private_tools_come_first_on_path(tmp_path):
     assert vp_platform.windows_env(tmp_path, "OLD")["PATH"].split(vp_platform.os.pathsep) == [str(tmp_path / "tools" / "node"), "OLD"]
 
 
+def test_projects_share_one_browser(tmp_path):
+    assert "VP_BROWSER" not in vp_platform.windows_env(tmp_path)
+    exe = tmp_path / "tools" / "chrome-headless-shell" / "win64" / "chrome-headless-shell-win64" / "chrome-headless-shell.exe"
+    exe.parent.mkdir(parents=True)
+    exe.touch()
+    assert vp_platform.windows_env(tmp_path)["VP_BROWSER"] == str(exe)
+    for config in [*REPO.glob("skills/*/template*/remotion/remotion.config.ts"), *REPO.glob("engines/*/remotion.config.ts")]:
+        assert "process.env.VP_BROWSER" in config.read_text(encoding="utf-8"), config
+
+
 def test_link_or_copy_and_lock(tmp_path):
     src = tmp_path / "vídeo de João.mp4"
     src.write_bytes(b"x" * 10)

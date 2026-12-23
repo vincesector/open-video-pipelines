@@ -52,7 +52,9 @@ def windows_env(data, path=""):
     data = Path(data)
     tools = [data / "tools" / "uv", data / "tools" / "node", data / "tools" / "ffmpeg" / "bin"]
     have = [str(t) for t in tools if t.is_dir() and str(t) not in path.split(os.pathsep)]
+    browser = next((data / "tools" / "chrome-headless-shell").glob("*/*/*headless-shell.exe"), None)
     return {
+        **({"VP_BROWSER": str(browser)} if browser else {}),
         "PYTHONUTF8": "1", "UV_HTTP_TIMEOUT": "300",   # uv gives up after 30 s by default: too short for slow home internet
         "HF_HOME": str(data / "hf"), "HF_HUB_DISABLE_SYMLINKS_WARNING": "1", "HF_HUB_DISABLE_TELEMETRY": "1",
         "TORCH_HOME": str(data / "torch"), "NLTK_DATA": str(data / "nltk"), "RVM_CACHE": str(data / "models" / "rvm"),
