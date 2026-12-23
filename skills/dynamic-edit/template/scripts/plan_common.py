@@ -20,7 +20,8 @@ rotos: extra roto windows [("word@hint", "word@hint", reason)] (from = start, to
 events: extra plan events (scatter, logo, scene) whose "at"/"from" ("word@hint") resolve to
         a word START and "until"/"to" ("word@hint") to a word END; scatter gets hold = to - at.
 """
-import json, re, subprocess, sys
+import json, re, shutil, subprocess, sys
+from _vp import vp_platform
 FPS = 30
 PRESET = {"micro": (8, 12), "standard": (8, 12), "hard": (6, 10), "sustain": (14, 18)}  # mirrors lib/punchIn.ts
 MIN_HOLD, MAX_HOLD, MIN_GAP = 18, 150, 91
@@ -131,9 +132,9 @@ def write(project, ws, nframes, beats, hero, rotos, events, accent, emphasis, mo
     for p in ("plan.json", "plan_vertical.json"): json.dump(plan, open(f"{project}/remotion/{p}", "w"), indent=2)
     roto_s = sum(r["to"] - r["from"] for r in roto_events) / FPS
     print(f"hero at {hero_at} | roto {roto_s:.1f}s in {len(roto_events)} windows | punches {len(punches)} | extra events {[e['type'] for e in extra]} | spacing ok: {ok} | frames {nframes}")
-    cmd = ["python3", f"{project}/scripts/build_cues.py", f"{project}/remotion/public/words.json", "--fps", "30", "-o", f"{project}/remotion/public/captions.json"]
+    cmd = [vp_platform.PYTHON, f"{project}/scripts/build_cues.py", f"{project}/remotion/public/words.json", "--fps", "30", "-o", f"{project}/remotion/public/captions.json"]
     for e in emphasis: cmd += ["--emphasis", e]
     print(subprocess.run(cmd, capture_output=True, text=True).stdout.strip())
-    subprocess.run(["cp", f"{project}/remotion/public/captions.json", f"{project}/remotion/public/vert_captions.json"])
-    subprocess.run(["cp", f"{project}/remotion/public/track.json", f"{project}/remotion/public/vert_track.json"])
+    shutil.copy(f"{project}/remotion/public/captions.json", f"{project}/remotion/public/vert_captions.json")
+    shutil.copy(f"{project}/remotion/public/track.json", f"{project}/remotion/public/vert_track.json")
     if not ok: sys.exit("plan: spacing or scene violation, fix the beats")

@@ -21,36 +21,21 @@ every cut. Pass --cuts from detect_cuts.py and it resets instead.
 import argparse
 import json
 import math
-import os
 import sys
 from pathlib import Path
 
 
-def _sync_venv_python():
-    """The sync venv (built by install.sh, mediapipe 1.4.0): <paths.venvs>/venvs/sync."""
-    root = os.environ.get("VIDEO_PIPELINES")
-    marker = Path(__file__).resolve().parent.parent / ".vp_root"
-    if not root and marker.exists():
-        root = marker.read_text().strip()
-    base = Path("~/.local/share/video-pipelines").expanduser()
-    if root:
-        try:
-            sys.path.insert(0, str(Path(root) / "scripts" / "lib"))
-            import vp_config
-            base = Path(vp_config.venvs_dir())
-        except Exception:
-            pass
-    return base / "venvs" / "sync" / "bin" / "python"
-
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _vp import vp_config, vp_platform  # noqa: E402
 
 try:
     import cv2
     import mediapipe  # noqa: F401
 except ImportError:
-    _py = _sync_venv_python()
+    _py = vp_platform.venv_python(vp_config.venvs_dir() / "venvs" / "sync")  # built by the installer, mediapipe 1.4.0
     if _py.exists() and Path(sys.executable).resolve() != _py.resolve():
-        os.execv(str(_py), [str(_py), __file__, *sys.argv[1:]])
-    sys.exit(f"mediapipe is not installed and the sync venv is missing ({_py}); run ./install.sh")
+        vp_platform.rerun_under(_py, [__file__, *sys.argv[1:]])
+    sys.exit(f"mediapipe is not installed and the sync venv is missing ({_py}); run the installer")
 
 import cv2
 import mediapipe as mp
@@ -99,7 +84,7 @@ def detect(video_path: Path, model_path: Path, cuts=()):
 
     detector = vision.FaceDetector.create_from_options(
         vision.FaceDetectorOptions(
-            base_options=BaseOptions(model_asset_path=str(model_path)),
+            base_options=BaseOptions(model_asset_buffer=Path(model_path).read_bytes()),
             running_mode=vision.RunningMode.VIDEO,
             min_detection_confidence=0.3,
         )
