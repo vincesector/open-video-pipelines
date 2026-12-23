@@ -1,0 +1,28 @@
+{
+  "_about": "Everything the Windows installer can download. Read by install-windows.ps1 (the plan it shows) and scripts/windows/install.py (the work). Sizes: download and disk, in MB. A tool with a url is a pinned file checked by sha256. A step whose files changed since it was done is done again.",
+  "tools": [
+    {"id": "uv", "label": "uv 0.14.0, Python manager", "licence": "MIT or Apache-2.0", "download": 16, "disk": 45,
+     "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip",
+     "sha256": "4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f", "strip": 0, "exe": "uv.exe"},
+    {"id": "ffmpeg", "label": "FFmpeg 8.1.2, video and audio (gyan.dev build)", "licence": "GPL-3.0", "download": 110, "disk": 310,
+     "url": "https://github.com/GyanD/codexffmpeg/releases/download/8.1.2/ffmpeg-8.1.2-essentials_build.zip",
+     "sha256": "db580001caa24ac104c8cb856cd113a87b0a443f7bdf47d8c12b1d740584a2ec", "strip": 1, "exe": "bin/ffmpeg.exe"},
+    {"id": "node", "label": "Node.js 22.24.0, runs the renderer", "licence": "MIT", "download": 35, "disk": 100,
+     "url": "https://nodejs.org/dist/v22.24.0/node-v22.24.0-win-x64.zip",
+     "sha256": "4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366", "strip": 1, "exe": "node.exe"}
+  ],
+  "steps": [
+    {"id": "base", "files": ["requirements/windows.txt"], "label": "Python 3.12 and the libraries the scripts use", "licence": "open source (BSD, MIT, Apache-2.0, PSF)", "download": 160, "disk": 550},
+    {"id": "sync", "files": ["requirements/sync.txt"], "label": "Lip-sync check and head tracking (MediaPipe)", "licence": "Apache-2.0", "download": 150, "disk": 550},
+    {"id": "speech", "files": ["requirements/whisper-cpu.txt"], "label": "Speech recognition and word timing programs (faster-whisper, WhisperX, PyTorch)", "licence": "MIT, BSD", "download": 650, "disk": 2600},
+    {"id": "whisper-small", "label": "Whisper small, speech model (light install)", "licence": "MIT (OpenAI Whisper)", "download": 485, "disk": 490},
+    {"id": "whisper-large-v3-turbo", "label": "Whisper large-v3-turbo, speech model", "licence": "MIT", "download": 1620, "disk": 1630},
+    {"id": "align-pt", "label": "Portuguese word-timing model (wav2vec2 XLSR-53)", "licence": "Apache-2.0", "download": 1265, "disk": 1270},
+    {"id": "align-en", "label": "English word-timing model (wav2vec2 base 960h)", "licence": "MIT", "download": 360, "disk": 370},
+    {"id": "node-light", "label": "Video renderer packages (Remotion)", "licence": "Remotion licence: free for individuals and small companies, larger companies must buy one", "download": 250, "disk": 700},
+    {"id": "node-full", "label": "Video renderer packages, animation engines and the edvid review app (Remotion)", "licence": "Remotion licence: free for individuals and small companies, larger companies must buy one", "download": 450, "disk": 1500},
+    {"id": "matting", "files": ["requirements/matte.txt"], "label": "Person cut-out for graphics behind you (Robust Video Matting, PyTorch)", "licence": "GPL-3.0", "download": 500, "disk": 1300},
+    {"id": "gpu", "files": ["requirements/whisper-gpu.txt"], "label": "NVIDIA libraries for transcription on the graphics card (UNTESTED)", "licence": "NVIDIA CUDA licence, proprietary", "download": 1300, "disk": 2200},
+    {"id": "crisper", "files": ["requirements/crisper.txt"], "label": "CrisperWhisper, word for word transcript", "licence": "NOT VERIFIED, may forbid commercial use: read its model card first", "download": 3300, "disk": 3500}
+  ]
+}
