@@ -176,12 +176,15 @@ error: C:\Users\Maria Souza\Vídeos\cliente secreto\take 1.mp4 not found
 error: could not open entrevista com Pedro.mp4 for maria@example.com
 RuntimeError: token hf_abcdefghijklmnop1234567890 refused at 192.168.0.12 for Maria
 ValueError: plan: phrase not found in words.json: "um segredo"
+ValueError: cirurgia da Fernanda amanhã
+ImportError: DLL load failed while importing _core: The specified module could not be found.
 '''
 
 
 def test_diagnostic_keeps_errors_and_drops_personal_data():
     got = "\n".join(diagnostic.errors(LOG, {"Maria Souza", "Maria", "Souza"}))
-    for secret in ("Maria", "Souza", "segredo", "secreto", "Vídeos", "take 1", "example.com", "hf_abc", "192.168", "pessoal"):
+    for secret in ("Maria", "Souza", "segredo", "secreto", "Vídeos", "take 1", "example.com", "hf_abc", "192.168", "pessoal", "cirurgia", "Fernanda", "amanhã"):
         assert secret not in got, secret
     assert "scripts/track_head.py:12 in main" in got and "site-packages/numpy/core.py:5" in got
     assert "FileNotFoundError: [Errno 2]" in got and "RuntimeError" in got
+    assert "ImportError: DLL load failed while importing" in got and "The specified module could not be found." in got

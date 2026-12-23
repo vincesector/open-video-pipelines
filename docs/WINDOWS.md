@@ -74,7 +74,8 @@ Expect it to be slower than on a recent Mac. Transcription and rendering both us
 
 Run `.\vp diagnostic`. It writes `vp-diagnostic.txt` in the toolbox folder and sends nothing. The file has the
 Windows version, processor, memory, graphics card, installed versions, and error lines from the last runs. Folder and file
-names, quoted text, user and computer names, e-mails and keys are removed. Open it and read it before you send it.
+names, quoted text, user and computer names, e-mails and keys are removed, and any word that is not one of the toolbox's or
+the system's own becomes "...". Open it and read it before you send it.
 
 Common causes: not enough disk (`install-windows.cmd -Check`), a very long folder path (move the toolbox closer to
 `C:\`), an antivirus holding files during install (run the installer again).

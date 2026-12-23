@@ -3,10 +3,12 @@
 
 The file is built from a short list of facts, never by copying a log. From a log it takes only the exit code and
 lines that are errors, and from those it removes folder names, file names outside the toolbox, quoted text,
-user and computer names, addresses, e-mails and keys. Read the file before you send it to anyone.
+user and computer names, addresses, e-mails and keys. What is left must be a word this toolbox's own code or a
+common system message uses; any other word becomes "...". Read the file before you send it to anyone.
 
     vp diagnostic [output.txt]
 """
+import functools
 import getpass
 import json
 import os
@@ -26,6 +28,21 @@ ERROR = re.compile(r"^\s*(?:STOPPED|FAILED|FAIL|MISSING|fatal|error|npm ERR!|ERR
                    r"(?:[A-Za-z_][\w.]*\.)?[A-Z]\w*(?:Error|Exception|Exit|Interrupt|Failed|Expired))\b", re.I)
 PATHS = re.compile(r"(?:[A-Za-z]:[\\/]|\\\\|~[\\/]|(?<![\w/])/(?=\w)).*")   # to the end of the line: names have spaces
 MAX_ERRORS = 25
+SYSTEM_WORDS = """dll load failed while importing specified module procedure could not be found access denied permission no such
+file or directory connection timed out reset refused aborted ssl certificate verify hostname proxy memory allocate allocation disk
+space left on device cuda cublas cudnn library loaded driver version illegal instruction overflow import name attribute object has
+been used by another process the system cannot find path invalid argument codec decode encode byte position charmap expected got
+winerror errno errno2 torch torchaudio torchcodec ctranslate2 onnxruntime mediapipe cv2 numpy scipy transformers whisperx
+faster_whisper remotion chrome headless shell browser webgl esbuild pnpm corepack node nltk huggingface hub offline http https
+server client status code response read write open close pipe broken fatal err unexpected missing required""".split()
+
+
+@functools.cache
+def vocabulary():
+    words = set(SYSTEM_WORDS)
+    for p in [*(REPO / "scripts").rglob("*.py"), *(REPO / "skills").glob("**/scripts/*.py"), REPO / "selftest.py"]:
+        words.update(re.findall(r"[a-z_]\w+", p.read_text(encoding="utf-8").lower(), re.A))
+    return words
 
 
 def redact(line, names=()):
@@ -40,6 +57,9 @@ def redact(line, names=()):
     for n in names:
         if len(n) > 2:
             line = re.sub(re.escape(n), "<name>", line, flags=re.I)
+    known = vocabulary()
+    line = re.sub(r"[^\W\d]\w*", lambda m: m[0] if m[0].lower() in known or len(m[0]) == 1 or (m.start() and line[m.start() - 1] == "<")
+                  else "...", line)
     return line.strip()[:200]
 
 
@@ -107,7 +127,7 @@ def main():
     names = {getpass.getuser(), platform.node(), Path.home().name, *Path.home().name.split()}
     lines = ["open-video-pipelines diagnostic", "Read this before you send it. It should hold no names, folders or words from your videos.", "",
              "== PC", *machine(data if data.is_dir() else Path.home()), "", "== Installed", *installed(data), "", "== Last runs"]
-    logs = sorted((data / "logs").glob("*.log"))[-8:] if (data / "logs").is_dir() else []
+    logs = sorted(p for p in (data / "logs").glob("*.log") if not p.stem.endswith("-diagnostic"))[-8:] if (data / "logs").is_dir() else []
     for log in logs:
         text = log.read_text(encoding="utf-8", errors="replace")
         code = re.findall(r"\[exit code (-?\d+)\]", text)
