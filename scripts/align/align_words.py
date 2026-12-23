@@ -40,6 +40,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import vp_config  # noqa: E402
+import vp_platform  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 BACKENDS = HERE / "backends"
@@ -74,7 +75,7 @@ def run_whisperx(audio_path, baseline, lang):
     seg_file = HERE / ".tmp_segments.json"
     seg_file.write_text(json.dumps(segments))
     try:
-        cmd = ["uv", "run", "--python", "3.11", "--with", "whisperx==3.8.6", "python3",
+        cmd = ["uv", "run", "--python", "3.11", "--with", "whisperx==3.8.6", vp_platform.UV_PYTHON,
                str(BACKENDS / "whisperx_align.py"), str(audio_path), str(seg_file), lang]
         out = subprocess.run(cmd, capture_output=True, text=True)
         if out.returncode != 0:
@@ -88,7 +89,7 @@ def run_whisperx(audio_path, baseline, lang):
 
 def run_crisperwhisper(audio_path, lang, model_size="turbo"):
     cmd = ["uv", "run", "--python", "3.11", "--with", "crisperwhisper[transformers]==2.1.0",
-           "--with", "transformers<5", "--with", "ctranslate2==4.9.0", "python3",
+           "--with", "transformers<5", "--with", "ctranslate2==4.9.0", vp_platform.UV_PYTHON,
            str(BACKENDS / "crisperwhisper_align.py"), str(audio_path), lang, model_size]
     out = subprocess.run(cmd, capture_output=True, text=True)
     if out.returncode != 0:

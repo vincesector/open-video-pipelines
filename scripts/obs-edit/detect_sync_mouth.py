@@ -47,6 +47,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
+import vp_platform  # noqa: E402
+
 REQUIREMENTS = REPO / "requirements" / "sync.txt"
 
 
@@ -61,7 +64,7 @@ def base_dir():
 
 BASE = base_dir()
 VENV = BASE / "venvs" / "sync"
-VENV_PY = VENV / "bin" / "python"
+VENV_PY = vp_platform.venv_python(VENV)
 MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/"
              "face_landmarker.task")
 MODEL_SHA256 = "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
@@ -100,7 +103,7 @@ def ensure_deps():
     except ImportError:
         pass
     if VENV_PY.exists() and Path(sys.executable).resolve() != VENV_PY.resolve():
-        os.execv(str(VENV_PY), [str(VENV_PY), __file__, *sys.argv[1:]])
+        vp_platform.rerun_under(VENV_PY, [__file__, *sys.argv[1:]])
     sys.exit(f"mediapipe is not installed and the sync venv is missing ({VENV}); run: {__file__} --setup")
 
 
@@ -321,7 +324,7 @@ def measure(args):
     dump = Path(tempfile.mkdtemp(prefix="detect_sync_mouth_")) if args.keep_tmp else None
     if dump:
         print(f"signals: {dump}", file=sys.stderr)
-    opts = vision.FaceLandmarkerOptions(base_options=BaseOptions(model_asset_path=str(model)),
+    opts = vision.FaceLandmarkerOptions(base_options=BaseOptions(model_asset_buffer=model.read_bytes()),
                                         running_mode=vision.RunningMode.IMAGE, num_faces=1)
     with native_stderr_muted():
         lmk = vision.FaceLandmarker.create_from_options(opts)

@@ -28,6 +28,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import vp_platform  # noqa: E402
+
 PAD = 0.15
 TIGHTEN_GAP = 1.2
 TIGHTEN_PAD = 0.15
@@ -376,7 +379,7 @@ def main():
             parts.append(part)
             print(f"  piece {i + 1}/{len(ranges)}: {s:.2f}-{e:.2f}", flush=True)
         concat_list = tmp / f"{out.stem}_concat.txt"
-        concat_list.write_text("".join(f"file '{p.resolve()}'\n" for p in parts))
+        concat_list.write_text("".join(vp_platform.concat_line(p.resolve()) for p in parts), encoding="utf-8")
         subprocess.run([
             "ffmpeg", "-v", "error", "-f", "concat", "-safe", "0",
             "-i", str(concat_list), "-c:v", "copy",

@@ -20,8 +20,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import vp_config  # noqa: E402
+import vp_platform  # noqa: E402
 
-_VENV_PY = vp_config.venvs_dir() / "venvs" / "mlxaudio" / "bin" / "python3"
+_VENV_PY = vp_platform.venv_python(vp_config.venvs_dir() / "venvs" / "mlxaudio", "python3")
 
 try:
     import librosa
