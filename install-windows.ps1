@@ -128,6 +128,12 @@ if ($vc) {
 
 # ---------------------------------------------------------------- 6. folder, uv, Python; the rest is install.py
 $fresh = -not (Test-Path -LiteralPath $DataDir)
+if (-not $fresh) {
+  # programs run from here, so a folder another Windows user made is not acceptable
+  $me = [Security.Principal.WindowsIdentity]::GetCurrent()
+  $owner = (Get-Acl -LiteralPath $DataDir).GetOwner([Security.Principal.SecurityIdentifier])
+  if ($owner -ne $me.User -and $owner.Value -ne 'S-1-5-32-544') { Stop-Install "$DataDir belongs to another Windows user. Pass another folder with -DataDir." }
+}
 New-Item -ItemType Directory -Force -Path $DataDir, "$DataDir\tools", "$DataDir\done", "$DataDir\logs" | Out-Null
 if ($fresh -and $DataDir.StartsWith($env:ProgramData, [StringComparison]::OrdinalIgnoreCase)) {
   # ProgramData is shared: keep this folder writable by this user (and Windows) only
