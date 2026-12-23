@@ -1,0 +1,7 @@
+# python: 3.11
+# OPTIONAL and UNTESTED: NVIDIA libraries for faster-whisper on Windows, added only when the transcription device is
+# set to cuda (install-windows.cmd -Gpu). NVIDIA's own licence (CUDA EULA), not an open source one. A run that
+# fails on the GPU repeats on the CPU by itself.
+-r whisper-cpu.txt
+nvidia-cublas-cu12==12.9.2.10
+nvidia-cudnn-cu12==9.23.2.1
