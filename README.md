@@ -36,8 +36,9 @@ smaller install: `install-windows.cmd -Light`. No administrator rights, except t
 on a PC that lacks it.
 
 Limits: it is slower than on a Mac, transcription on an NVIDIA card is untested, graphics behind the speaker are an
-optional slow extra, and SyncNet does not run. So far it has only been exercised by the automated test in
-`.github/workflows/test.yml`, not on a home PC. If something fails, `.\vp diagnostic` writes a text file with the error and no
+optional slow extra, and SyncNet does not run. The installer and the pipeline, from recording to captioned video, passed
+on GitHub's Windows Server runner with the small speech model on the CPU. Home PCs and the larger speech model of the full
+install are untested. If something fails, `.\vp diagnostic` writes a text file with the error and no
 personal data, for you to read and send. Details: [`docs/WINDOWS.md`](docs/WINDOWS.md).
 
 ## Using it

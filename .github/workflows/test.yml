@@ -154,6 +154,7 @@ jobs:
 
   macos:
     name: macOS, unit tests, render, captioned video (faster-whisper path)
+    if: github.event_name == 'workflow_dispatch'  # by hand only: GitHub often has no Mac free and the run then fails
     runs-on: macos-latest
     timeout-minutes: 60
     env:

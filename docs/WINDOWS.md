@@ -2,9 +2,10 @@
 
 The toolbox runs directly on Windows 10 (1809 or newer) and Windows 11, 64-bit Intel or AMD. No WSL, no Linux.
 
-**State of testing.** No person has used this on their own Windows PC yet. The GitHub workflow
-`.github/workflows/test.yml` runs the installer and the whole pipeline on a Windows Server 2025 machine without a
-graphics card; look at its latest run before you trust it. Transcription on an NVIDIA card is **untested**.
+**State of testing.** On 23 December 2026 the light install and the pipeline, from raw recording to captioned video in
+Portuguese and English, passed on GitHub's Windows Server runner with the small speech model on the CPU
+(`.github/workflows/test.yml`). **Untested:** home PCs with Windows 10 or 11, the full install with the larger speech
+model, and transcription on an NVIDIA card.
 
 ## Install
 

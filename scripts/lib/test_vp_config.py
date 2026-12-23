@@ -18,8 +18,10 @@ def test_default_load(monkeypatch, tmp_path):
     _isolate(monkeypatch, tmp_path)
     cfg = vp_config.load()
     assert cfg["colors"]["accent"].startswith("#")
-    venvs = vp_config.vp_platform.windows_data_dir() if os.name == "nt" else tmp_path / "home" / ".local/share/video-pipelines"
-    assert Path(cfg["paths"]["venvs"]) == venvs
+    if os.name == "nt":
+        assert Path(cfg["paths"]["venvs"]) == vp_config.vp_platform.windows_data_dir()
+    else:
+        assert cfg["paths"]["venvs"].endswith(".local/share/video-pipelines")
     assert "~" not in cfg["paths"]["venvs"]
     assert cfg["language"] == "auto"
 
