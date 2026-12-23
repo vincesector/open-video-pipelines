@@ -145,6 +145,8 @@ class TerminationTests(unittest.TestCase):
         words = mk([(w, float(a), float(b)) for w, a, b in (x.split() for x in fx.split("|"))])
         fs.set_language("pt")
         import signal
+        if not hasattr(signal, "SIGALRM"):
+            self.skipTest("needs SIGALRM (not on Windows)")
         signal.signal(signal.SIGALRM, lambda *a: self.fail("find_stumbles_pt did not terminate"))
         signal.alarm(10)
         try:

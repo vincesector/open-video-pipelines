@@ -49,3 +49,24 @@ Loaded at render time through @remotion/google-fonts. No font file is distribute
 SyncNet and S3FD (optional, install.sh --with-syncnet)
 https://github.com/joonson/syncnet_python (MIT code). The pretrained weights are research-use only and
 are downloaded only when you pass --with-syncnet.
+
+Windows only (install-windows.cmd)
+
+faster-whisper (MIT, https://github.com/SYSTRAN/faster-whisper) and CTranslate2 (MIT, https://github.com/OpenNMT/CTranslate2)
+Transcription on Windows. Downloaded. The models are conversions of OpenAI Whisper (MIT):
+mobiuslabsgmbh/faster-whisper-large-v3-turbo (MIT) and Systran/faster-whisper-small (its page states no licence of its
+own and points to openai/whisper-small).
+
+wav2vec2 XLSR-53 Portuguese (jonatasgrosman/wav2vec2-large-xlsr-53-portuguese), Apache-2.0
+Portuguese word timing through WhisperX, on both systems. Downloaded.
+
+FFmpeg, gyan.dev essentials build, GPL-3.0. https://www.gyan.dev/ffmpeg/builds/
+Node.js, MIT and bundled licences. https://nodejs.org
+uv, MIT or Apache-2.0. https://github.com/astral-sh/uv
+Downloaded as separate programs and not distributed here.
+
+NVIDIA cuBLAS and cuDNN (optional, -Gpu), proprietary NVIDIA licences. Downloaded from PyPI only with that option.
+
+Test recording tests/media/fala_pt.m4a
+Synthetic speech written for this repository and made with Kokoro-82M (Apache-2.0,
+https://huggingface.co/hexgrad/Kokoro-82M), voice pf_dora. No real person's voice was recorded or cloned.

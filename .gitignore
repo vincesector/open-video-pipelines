@@ -31,6 +31,11 @@ scripts/voice/*/work/
 !scripts/audio/soundkit/library/**/*.wav
 !engines/hud-overlay-kit/public/*.png
 !demo/**/*.png
+!tests/media/*.m4a
+
+# where the Windows installer put this copy's programs and models
+.vp-local
+vp-diagnostic.txt
 
 # never commit private config, keys or scan inputs
 video-pipelines.config.json

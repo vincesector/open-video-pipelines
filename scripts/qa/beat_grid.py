@@ -20,8 +20,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import vp_config  # noqa: E402
+import vp_platform  # noqa: E402
 
-_VENV_PY = vp_config.venvs_dir() / "venvs" / "mlxaudio" / "bin" / "python3"
+_VENV_PY = vp_platform.venv_python(vp_config.venvs_dir() / "venvs" / "mlxaudio", "python3")
 
 try:
     import librosa
@@ -29,7 +30,8 @@ try:
 except ImportError:
     sys.exit(
         "librosa not found on this python. Run with the venv that has it (requirements/qa.txt):\n"
-        f"  {_VENV_PY} scripts/qa/beat_grid.py <audio>"
+        + ("  vp uv run --with-requirements requirements/qa.txt python scripts/qa/beat_grid.py <audio>" if vp_platform.IS_WINDOWS
+           else f"  {_VENV_PY} scripts/qa/beat_grid.py <audio>")
     )
 
 DROP_WINDOW_S = 1.5  # "sustained" rise window for the drop estimate

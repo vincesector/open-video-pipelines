@@ -82,6 +82,9 @@ from collections import Counter
 from difflib import SequenceMatcher
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts" / "lib"))
+import whisper_backend  # noqa: E402
+
 TARGET_PAD_IN_S = 0.150
 TARGET_PAD_OUT_S = 0.200
 MIN_PAD_S = 0.070  # below this, the pad is not "safe", it's "tight" -- flagged, not forced
@@ -328,7 +331,7 @@ def detect_condition_flag():
     callers must treat that as "skip ground-truthing", not fatal."""
     try:
         help_out = subprocess.run(
-            ["uvx", "--from", "mlx-whisper", "mlx_whisper", "--help"],
+            [*whisper_backend.cli(), "--help"],
             capture_output=True, text=True, check=True,
         ).stdout
     except (FileNotFoundError, subprocess.CalledProcessError):
@@ -356,7 +359,7 @@ def isolate_transcribe(audio_path, win_start, win_end, model, condition_flag, tm
     except (FileNotFoundError, subprocess.CalledProcessError):
         return None
 
-    cmd = ["uvx", "--from", "mlx-whisper", "mlx_whisper", str(slice_wav),
+    cmd = [*whisper_backend.cli(), str(slice_wav),
            "--model", model, "--word-timestamps", "True",
            "--output-format", "json", "--output-dir", str(tmp_dir)]
     if condition_flag:

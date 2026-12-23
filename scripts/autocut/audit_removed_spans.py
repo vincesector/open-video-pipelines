@@ -35,6 +35,9 @@ import sys
 import wave
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import whisper_backend  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 OBS_EDIT = HERE.parent / "obs-edit"
 CUT_VIDEO_PY = OBS_EDIT / "cut_video.py"
@@ -169,12 +172,15 @@ def transcribe_spans(wav_paths, language, out_dir):
     if not wav_paths:
         return {}
     out_json = out_dir / "span_transcripts.json"
-    cmd = ["uv", "run", "--no-project", "--with", "mlx-whisper==0.4.3", "python", "-c",
-           TRANSCRIBE_WORKER, json.dumps([str(p) for p in wav_paths]),
-           WHISPER_MODEL, language or "", str(out_json)]
+    if whisper_backend.is_mlx():
+        cmd = ["uv", "run", "--no-project", "--with", "mlx-whisper==0.4.3", "python", "-c",
+               TRANSCRIBE_WORKER, json.dumps([str(p) for p in wav_paths]),
+               WHISPER_MODEL, language or "", str(out_json)]
+    else:
+        cmd = whisper_backend.texts(wav_paths, language, out_json)
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0 or not out_json.exists():
-        sys.exit(f"error: mlx_whisper span transcription failed:\n{(r.stderr or '')[-2000:]}")
+        sys.exit(f"error: Whisper span transcription failed:\n{(r.stderr or '')[-2000:]}")
     texts = json.loads(out_json.read_text())
     return {Path(p): t.strip() for p, t in texts.items()}
 

@@ -83,7 +83,7 @@ def main():
         if not ok:
             continue
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
-        alpha = np.array(cv2.imread(path, cv2.IMREAD_UNCHANGED))[:, :, 3]
+        alpha = np.array(cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_UNCHANGED))[:, :, 3]
         subject = alpha > 200
         background = alpha < 40
         if subject.sum() < 5000 or background.sum() < 5000:

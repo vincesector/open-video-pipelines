@@ -24,13 +24,17 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import vp_platform  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 HOUSE = REPO / "style" / "house.json"
 
 DEFAULTS = {
     "brand": {"name": "", "wordmark": "", "logo": "", "icons_dir": "",
               "kit_dir": "~/.config/video-pipelines/brand", "kit_status": "unasked", "kit_asked_at": ""},
-    "paths": {"projects_dir": "~/Videos/video-pipelines", "venvs": "~/.local/share/video-pipelines"},
+    "paths": {"projects_dir": "~/Videos/video-pipelines",
+              "venvs": str(vp_platform.windows_data_dir()) if vp_platform.IS_WINDOWS else "~/.local/share/video-pipelines"},
     "voice": {"ref": ""},
     "language": "auto",
     "rules_overlay": "",

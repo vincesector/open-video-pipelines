@@ -4,7 +4,7 @@
 Reimplements nothing. Every stage below is a thin wrapper around a tool that
 already exists and is individually proven:
 
-  sync    obs-edit/detect_sync_mouth.py (default) or detect_sync.py (--sync-engine syncnet) + obs-edit/fix_sync.sh
+  sync    obs-edit/detect_sync_mouth.py (default) or detect_sync.py (--sync-engine syncnet) + obs-edit/fix_sync.py
   audio   ffmpeg
   words   English: Parakeet TDT 0.6B v3 in <=30 s silence windows (parakeet_asr.py, NVIDIA,
           CC-BY-4.0). Every other language, and any language it cannot identify: mlx-whisper
@@ -53,6 +53,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import vp_config  # noqa: E402
+import vp_platform  # noqa: E402
+import whisper_backend  # noqa: E402
 
 import audit_removed_spans
 import cap_pauses
@@ -66,9 +68,10 @@ import snap_edges
 HERE = Path(__file__).resolve().parent
 OBS_EDIT = HERE.parent / "obs-edit"
 ALIGN_DIR = HERE.parent / "align"
+RUN_PY = vp_platform.REPO / "vp.cmd"   # what plan.md tells the reader to run on Windows
 
 DETECT_SYNC_SCRIPTS = {"mouth": OBS_EDIT / "detect_sync_mouth.py", "syncnet": OBS_EDIT / "detect_sync.py"}
-FIX_SYNC_SH = OBS_EDIT / "fix_sync.sh"
+FIX_SYNC_PY = OBS_EDIT / "fix_sync.py"
 CUT_VIDEO_PY = OBS_EDIT / "cut_video.py"
 ALIGN_WORDS_PY = ALIGN_DIR / "align_words.py"
 FIND_RETAKES_PY = ALIGN_DIR / "find_retakes.py"
@@ -88,10 +91,12 @@ SYNC_ENGINE = "mouth"
 def sync_cmd(raw, *extra):
     """Command for the selected sync engine. syncnet needs its own venv (install.sh --with-syncnet)."""
     if SYNC_ENGINE == "syncnet":
+        if vp_platform.IS_WINDOWS:
+            sys.exit("error: --sync-engine syncnet is not supported on Windows. Use the default, --sync-engine mouth.")
         if not (vp_config.venvs_dir() / "syncnet" / "venv" / "bin" / "python").exists():
             sys.exit("error: --sync-engine syncnet needs the SyncNet venv, which is not installed. "
                      "Run: ./install.sh --with-syncnet (research-only weights), or use the default --sync-engine mouth.")
-    return ["python3", str(DETECT_SYNC_SCRIPTS[SYNC_ENGINE]), str(raw), "--json", *extra]
+    return [vp_platform.PYTHON, str(DETECT_SYNC_SCRIPTS[SYNC_ENGINE]), str(raw), "--json", *extra]
 
 
 def fmt_ts(s):
@@ -229,9 +234,9 @@ def apply_sync(raw, offset, workdir):
     if synced.exists() or synced.is_symlink():
         return synced
     if abs(offset) < 1e-6:
-        synced.symlink_to(raw.resolve())
+        vp_platform.link_or_copy(raw, synced)
     else:
-        subprocess.run(["bash", str(FIX_SYNC_SH), str(raw), f"{offset:.3f}", str(synced)], check=True)
+        subprocess.run([vp_platform.PYTHON, str(FIX_SYNC_PY), str(raw), f"{offset:.3f}", str(synced)], check=True)
     return synced
 
 
@@ -247,9 +252,11 @@ def extract_audio(synced, workdir):
 
 # ------------------------------------------------------------ 04 transcribe
 
-def transcribe_whisper(wav, workdir):
+def transcribe_whisper(wav, workdir, lang=None):
+    # faster-whisper gets the language the user named; the MLX command stays as it was benchmarked
+    named = ["--language", lang] if lang not in (None, "auto") and not whisper_backend.is_mlx() else []
     subprocess.run(
-        ["uvx", "--from", "mlx-whisper==0.4.3", "mlx_whisper", str(wav),
+        [*whisper_backend.cli("mlx-whisper==0.4.3"), str(wav), *named,
          "--model", WHISPER_MODEL, "--word-timestamps", "True",
          # Loop guard. Without these Whisper repeats a short phrase for 20+ s over
          # room tone and swallows real speech (seen on one take,
@@ -281,8 +288,11 @@ def transcribe(wav, workdir, lang):
         except RuntimeError as e:
             print(f"  warning: Parakeet failed, falling back to Whisper -- {str(e)[-400:]}")
             target.unlink(missing_ok=True)
-    asr["engine"] = "mlx-whisper-large-v3-turbo"
-    return transcribe_whisper(wav, workdir), asr
+    asr["engine"] = whisper_backend.engine()
+    target = transcribe_whisper(wav, workdir, lang)
+    if asr["detected_lang"] is None:
+        asr["detected_lang"] = json.loads(target.read_text()).get("language")
+    return target, asr
 
 
 # ----------------------------------------------------------------- 05 align
@@ -293,7 +303,7 @@ CHECK_RE = re.compile(
 
 def align(wav, raw_transcript, workdir, lang):
     out = workdir / "transcript.json"
-    cmd = ["python3", str(ALIGN_WORDS_PY), str(wav), str(raw_transcript), "-o", str(out), "--lang", lang, "--check"]
+    cmd = [vp_platform.PYTHON, str(ALIGN_WORDS_PY), str(wav), str(raw_transcript), "-o", str(out), "--lang", lang, "--check"]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit(f"error: align_words.py failed:\n{(r.stderr or '')[-2000:]}")
@@ -336,13 +346,13 @@ def run_verbatim(wav, lang):
     otherwise WhisperX, which smooths some repeats away, so fewer stumbles are found."""
     if vp_config.crisper_enabled():
         cmd = ["uv", "run", "--python", "3.11", "--with", "crisperwhisper[transformers]==2.1.0",
-               "--with", "transformers<5", "--with", "ctranslate2==4.9.0", "python3", str(CRISPERWHISPER_BACKEND_PY), str(wav), lang, "turbo"]
+               "--with", "transformers<5", "--with", "ctranslate2==4.9.0", vp_platform.UV_PYTHON, str(CRISPERWHISPER_BACKEND_PY), str(wav), lang, "turbo"]
         label = "crisperwhisper"
     else:
         print("note: CrisperWhisper is not installed (optional, install with --with-crisper); "
               "using WhisperX for the verbatim pass, expect fewer stumbles found.", file=sys.stderr)
-        cmd = ["uv", "run", "--python", "3.11", "--with", "whisperx==3.8.6", "python3",
-               str(WHISPERX_TRANSCRIBE_PY), str(wav), lang]
+        cmd = ["uv", "run", "--python", "3.11", "--with", "whisperx==3.8.6", vp_platform.UV_PYTHON,
+               str(WHISPERX_TRANSCRIBE_PY), str(wav), lang, *([] if whisper_backend.is_mlx() else [whisper_backend.model_name()])]
         label = "whisperx"
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
@@ -535,10 +545,10 @@ def preview_render_pt(cut_video_mod, workdir, plan, keep_ranges, words, silences
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         for f in ("audio.wav", "verbatim.json"):
-            (tmp / f).symlink_to((workdir / f).resolve())
+            vp_platform.link_or_copy(workdir / f, tmp / f)
         meta = {k: v for k, v in plan.get("_meta", {}).items() if k in ("pinned_edges", "raw_duration")}
         (tmp / "plan.json").write_text(json.dumps({"keep": keep, "_meta": {**meta, "content_cuts": []}}))
-        r = subprocess.run(["python3", str(Path(__file__).parent / "snap_edges.py"), str(tmp), "--lang", "pt"],
+        r = subprocess.run([vp_platform.PYTHON, str(Path(__file__).parent / "snap_edges.py"), str(tmp), "--lang", "pt"],
                            capture_output=True, text=True)
         if r.returncode == 0:
             keep = json.loads((tmp / "plan.json").read_text())["keep"]
@@ -678,7 +688,8 @@ def write_plan_md(path, raw, info, keep_ranges, cuts, planned_total, raw_duratio
         for r in restarts:
             status = "applied automatically" if r["auto"] else ("already dropped in keep" if r.get("covered") else "PROPOSED")
             cmd = "" if r["auto"] or r.get("covered") else (
-                f"`python3 {HERE / 'apply_spans.py'} {workdir} --span {r['from']:.3f}:{r['to']:.3f}`")
+                f'`"{RUN_PY}" python "{HERE / "apply_spans.py"}" "{workdir}" --span {r["from"]:.3f}:{r["to"]:.3f}`' if vp_platform.IS_WINDOWS
+                else f"`python3 {HERE / 'apply_spans.py'} {workdir} --span {r['from']:.3f}:{r['to']:.3f}`")
             lines.append(f"| [{fmt_ts(r['from'])}-{fmt_ts(r['to'])}] | {status} | {r['dropped']!r} | {cmd} |")
     else:
         lines.append("None found.")
@@ -896,7 +907,8 @@ def stage_plan(raw, workdir, lang, offset, no_sync, force, script_args=()):
 
     for r in restarts:
         r["covered"] = not any(s < r["to"] - 0.05 and e > r["from"] + 0.05 for s, e in keep_ranges)
-    render_cmd = f"python3 {HERE / 'autocut.py'} {raw} --render --workdir {workdir}"
+    render_cmd = (f'"{RUN_PY}" python "{HERE / "autocut.py"}" "{raw}" --render --workdir "{workdir}"' if vp_platform.IS_WINDOWS
+                  else f"python3 {HERE / 'autocut.py'} {raw} --render --workdir {workdir}")
     plan_md_path = workdir / "plan.md"
     write_plan_md(plan_md_path, raw, info, keep_ranges, cuts, planned_total, raw_duration,
                   plan.get("proposed_removals", []), applied_stumbles, fillers, render_cmd, restarts, workdir, cap_cuts)
@@ -941,7 +953,7 @@ def stage_render(raw, workdir, force, cap_pauses=True):
     # dead air; the first cap version ate word edges, see cap_pauses.py)
     raw_dur = json.loads(plan_path.read_text()).get("_meta", {}).get("raw_duration") or 0.0
     if cap_pauses and raw_dur > LONG_FORM_S:
-        r = subprocess.run(["python3", str(Path(__file__).parent / "cap_pauses.py"), str(workdir)],
+        r = subprocess.run([vp_platform.PYTHON, str(Path(__file__).parent / "cap_pauses.py"), str(workdir)],
                            capture_output=True, text=True)
         if r.returncode != 0:
             sys.exit(f"error: cap_pauses.py failed:\n{(r.stderr or '')[-3000:]}")
@@ -950,7 +962,7 @@ def stage_render(raw, workdir, force, cap_pauses=True):
     # every cut edge into real silence, noises between phrases out (transcript word
     # times alone leave fragments and sounds between phrases)
     pt = is_pt(workdir)
-    r = subprocess.run(["python3", str(Path(__file__).parent / "snap_edges.py"), str(workdir)] + (["--lang", "pt"] if pt else []),
+    r = subprocess.run([vp_platform.PYTHON, str(Path(__file__).parent / "snap_edges.py"), str(workdir)] + (["--lang", "pt"] if pt else []),
                        capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit(f"error: snap_edges.py failed:\n{(r.stderr or '')[-3000:]}")
@@ -971,7 +983,7 @@ def stage_render(raw, workdir, force, cap_pauses=True):
     plan_fixed = fixed
 
     t0 = time.time()
-    cmd = ["python3", str(CUT_VIDEO_PY), str(plan_path)]
+    cmd = [vp_platform.PYTHON, str(CUT_VIDEO_PY), str(plan_path)]
     if force:
         cmd.append("--force")
     r = subprocess.run(cmd, capture_output=True, text=True)

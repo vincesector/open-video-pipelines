@@ -33,6 +33,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import whisper_backend  # noqa: E402
+
 PARAKEET_MODEL = "mlx-community/parakeet-tdt-0.6b-v3"
 WHISPER_MODEL = "mlx-community/whisper-large-v3-turbo"
 MAX_WINDOW_S = 30.0
@@ -46,7 +49,7 @@ DETECT_MIN_PROB = 0.7  # English share needed in auto mode before Parakeet is us
 
 def available():
     """parakeet-mlx runs on MLX, so Apple Silicon only."""
-    return sys.platform == "darwin" and platform.machine() == "arm64"
+    return sys.platform == "darwin" and platform.machine() == "arm64" and whisper_backend.is_mlx()
 
 
 # ------------------------------------------------------------ silence windows
@@ -149,6 +152,21 @@ def transcribe(wav, out_json):
 
 # ------------------------------------------------------------ language routing
 
+def sample_starts(sils, total):
+    """Where real speech starts nearest after 10%, 45% and 80% of the take."""
+    speech = []  # starts of speech after each silence
+    cur = 0.0
+    for s, e in sils:
+        if s - cur > 1.0:
+            speech.append(cur)
+        cur = e
+    if total - cur > 1.0:
+        speech.append(cur)
+    if not speech:
+        speech = [0.0]
+    return [next((s for s in speech if s >= frac * total), speech[-1]) for frac in (0.10, 0.45, 0.80)]
+
+
 def _worker_detect(wav):
     """Whisper's own language detector on up to three 30 s samples of real speech (10%, 45%, 80% in),
     probabilities averaged. Prints one JSON line {"lang","prob"}."""
@@ -163,21 +181,10 @@ def _worker_detect(wav):
     audio = load_audio(str(wav))
     total = len(audio) / SAMPLE_RATE
     sils, _ = silences(wav, -45, 0.25)
-    speech = []  # starts of speech after each silence
-    cur = 0.0
-    for s, e in sils:
-        if s - cur > 1.0:
-            speech.append(cur)
-        cur = e
-    if total - cur > 1.0:
-        speech.append(cur)
-    if not speech:
-        speech = [0.0]
     model = load_model(WHISPER_MODEL, dtype=mx.float16)
     tok = get_tokenizer(model.is_multilingual, num_languages=model.num_languages)
     probs_sum, n = {}, 0
-    for frac in (0.10, 0.45, 0.80):
-        t0 = next((s for s in speech if s >= frac * total), speech[-1])
+    for t0 in sample_starts(sils, total):
         chunk = audio[int(t0 * SAMPLE_RATE):int(t0 * SAMPLE_RATE) + N_SAMPLES]
         if len(chunk) < SAMPLE_RATE * 3:
             continue
@@ -195,6 +202,11 @@ def _worker_detect(wav):
 
 def detect_language(wav):
     """(language code or None, probability) from Whisper's detector; (None, 0.0) if anything goes wrong."""
+    if not whisper_backend.is_mlx():
+        try:
+            return whisper_backend.detect_language(wav, sample_starts(*silences(wav, -45, 0.25)))
+        except (subprocess.CalledProcessError, OSError, ValueError, IndexError):
+            return None, 0.0
     cmd = ["uv", "run", "--no-project", "--with", "mlx-whisper==0.4.3", "python3", str(Path(__file__).resolve()),
            "--worker-detect", str(wav)]
     r = subprocess.run(cmd, capture_output=True, text=True)
@@ -211,9 +223,10 @@ def detect_language(wav):
 def route(lang_arg, wav):
     """('parakeet' | 'whisper', detected_language, probability).
     --lang en -> Parakeet. --lang anything else -> Whisper. auto -> Whisper's detector decides, and
-    anything but a confident English goes to Whisper (the original path)."""
+    anything but a confident English goes to Whisper (the original path). Without Parakeet (Windows) every
+    language goes to Whisper, which detects it while transcribing."""
     if not available():
-        return "whisper", None, 0.0
+        return ("whisper", lang_arg, 1.0) if lang_arg not in (None, "auto") else ("whisper", None, 0.0)
     if lang_arg == "en":
         return "parakeet", "en", 1.0
     if lang_arg not in (None, "auto"):

@@ -28,6 +28,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import vp_config  # noqa: E402
+import vp_platform  # noqa: E402
 
 RVM_REPO = "https://github.com/PeterL1n/RobustVideoMatting"
 RVM_COMMIT = "53d74c6826735f01f4406b5ca9075eee27bec094"
@@ -39,6 +40,9 @@ def _load_matting_network():
     collide with another top-level `model` module."""
     init = RVM_CHECKOUT / "model" / "__init__.py"
     if not init.is_file():
+        if vp_platform.IS_WINDOWS:
+            raise SystemExit("rvm: person matting is not installed. Run: install-windows.cmd -WithMatting "
+                             "(GPL-3.0 code, about 1 GB, CPU only and slow), then retry.")
         raise SystemExit(
             f"rvm: Robust Video Matting is not installed (expected {RVM_CHECKOUT}).\n"
             f"Run ./install.sh (it clones {RVM_REPO} at {RVM_COMMIT[:10]}), then retry.")

@@ -32,41 +32,31 @@ module scripts/matte/rvm_matte.py of the video-pipelines repo. Measured on 1080x
 """
 import argparse
 import concurrent.futures as cf
-import fcntl
 import json
 import os
-import re
-import resource
-import subprocess
 import sys
 import threading
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _vp import vp_platform  # noqa: E402
+from vp_platform import mem_free_pct  # noqa: E402
+
 # One matte job per machine. The old u2net engine held 3.6-15 GB per process: three of them plus
 # Remotion renders once filled 33 GB of swap. RVM
 # needs ~2 GB, but the single-slot lock and the memory gate stay: renders run alongside it.
 LOCK_PATH = Path.home() / ".cache" / "video-pipelines" / "matte.lock"
-MIN_FREE_MEM_PCT = 30
-
-
-def mem_free_pct():
-    # macOS resizes the swap file, so "free swap" can stay small while RAM is mostly
-    # free. Gate on
-    # memory_pressure's system-wide free percentage instead.
-    out = subprocess.run(["memory_pressure"], capture_output=True, text=True).stdout
-    m = re.search(r"free percentage: (\d+)%", out)
-    return int(m.group(1)) if m else 100
+MIN_FREE_MEM_PCT = 10 if vp_platform.IS_WINDOWS else 30   # an 8 GB PC never has 30% free
 
 
 def acquire_machine_slot():
     LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
     lock = open(LOCK_PATH, "w")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
+    if not vp_platform.try_lock(lock):
         print("matte_frames: another matte job is running, waiting for it to finish", file=sys.stderr, flush=True)
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        while not vp_platform.try_lock(lock):
+            time.sleep(2)
     while mem_free_pct() < MIN_FREE_MEM_PCT:
         print(f"matte_frames: memory free {mem_free_pct()}% < {MIN_FREE_MEM_PCT}%, waiting", file=sys.stderr, flush=True)
         time.sleep(30)
@@ -212,6 +202,9 @@ def load_cuts(path):
 
 
 def peak_rss_gb():
+    if vp_platform.IS_WINDOWS:
+        return float("nan")
+    import resource
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9  # bytes on macOS
 
 

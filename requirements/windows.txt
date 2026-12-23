@@ -1,0 +1,9 @@
+# python: 3.12
+# The Python that runs the scripts themselves on Windows (<data folder>/venvs/base), built by install-windows.cmd.
+# macOS uses the system python3 plus the per-tool environments instead.
+numpy==2.4.6                        # cuts, QA, sound
+scipy==1.17.1                       # sound kit audit
+soundfile==0.14.0                   # sound kit audit
+pyloudnorm==0.1.1                   # sound kit audit
+pillow==12.3.0                      # stills and contact sheets
+opencv-contrib-python==4.13.0.92    # shot detection

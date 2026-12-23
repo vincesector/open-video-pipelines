@@ -1,0 +1,191 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows, installer to captioned video (CPU)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: cmd
+        # a folder a real person would have: spaces, accents
+        working-directory: Edição de vídeo\open-video-pipelines
+    env:
+      # What a clean PC has on PATH. The runner's own Node, Python, Git and ffmpeg must not help the installer.
+      CLEAN_PATH: C:\Windows\System32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0
+      DATA: C:\Users\runneradmin\AppData\Local\video-pipelines
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: Edição de vídeo/open-video-pipelines
+
+      # models only: programs and libraries are always installed from nothing
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            C:\Users\runneradmin\AppData\Local\video-pipelines\hf
+            C:\Users\runneradmin\AppData\Local\video-pipelines\torch
+          key: windows-models-${{ hashFiles('**/scripts/windows/components.json', '**/requirements/whisper-cpu.txt') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Edição de vídeo/open-video-pipelines/demo/work/download
+          key: demo-clip-${{ hashFiles('**/demo/fetch_sample.py') }}
+
+      - name: PowerShell scripts parse
+        shell: powershell
+        run: |
+          $errors = $null
+          [Management.Automation.Language.Parser]::ParseFile("$PWD\install-windows.ps1", [ref]$null, [ref]$errors) | Out-Null
+          $errors
+          exit $errors.Count
+
+      - name: Installer, check only, changes nothing
+        run: |
+          set "PATH=%CLEAN_PATH%"
+          call install-windows.cmd -Light -Check
+          if not errorlevel 1 exit /b 1
+          if exist .vp-local exit /b 1
+          if exist "%DATA%\install.json" exit /b 1
+          exit /b 0
+
+      - name: Installer, user with an accent in the name
+        shell: powershell
+        run: |
+          $env:LOCALAPPDATA = "C:\Users\Jo$([char]0xE3)o\AppData\Local"
+          $text = (& .\install-windows.cmd -Light -Check | Out-String)
+          $text
+          if ($text -notmatch 'C:\\ProgramData\\video-pipelines') { exit 1 }
+          exit 0
+
+      - name: Installer, answering no installs nothing
+        run: |
+          set "PATH=%CLEAN_PATH%"
+          echo n| call install-windows.cmd -Light
+          if exist .vp-local exit /b 1
+          if exist "%DATA%\install.json" exit /b 1
+          exit /b 0
+
+      - name: Installer, light
+        timeout-minutes: 40
+        run: |
+          set "PATH=%CLEAN_PATH%"
+          call install-windows.cmd -Light -Language both -Yes
+          exit /b %ERRORLEVEL%
+
+      - name: Installer again, nothing left to do
+        shell: powershell
+        run: |
+          $env:PATH = $env:CLEAN_PATH
+          $text = (& .\install-windows.cmd -Light -Language both -Yes | Out-String)
+          $code = $LASTEXITCODE
+          $text
+          if ($code -ne 0 -or $text -match '(?m)^(fetch|build|FAILED|MISSING)') { exit 1 }
+          exit 0
+
+      - name: Unit tests
+        run: |
+          set "PATH=%CLEAN_PATH%"
+          call vp uv run --no-project --python 3.12 --with pytest==9.0.2 --with-requirements requirements/windows.txt python -m pytest -q --import-mode=importlib tests scripts
+          exit /b %ERRORLEVEL%
+
+      - name: Render self-test
+        timeout-minutes: 15
+        run: |
+          set "PATH=%CLEAN_PATH%"
+          call vp selftest
+          exit /b %ERRORLEVEL%
+
+      - name: Portuguese recording to clean cut to captioned video
+        timeout-minutes: 25
+        run: |
+          set "PATH=%CLEAN_PATH%"
+          call vp fulltest --sample pt
+          exit /b %ERRORLEVEL%
+
+      - name: Recording with a face, lip-sync check and head tracking
+        if: ${{ !cancelled() }}
+        timeout-minutes: 25
+        run: |
+          set "PATH=%CLEAN_PATH%"
+          call vp fulltest --sample face
+          exit /b %ERRORLEVEL%
+
+      - name: Diagnostic file has the error and no personal data
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: |
+          $env:PATH = $env:CLEAN_PATH
+          & .\vp.cmd autocut "C:\Users\runneradmin\Videos\cliente secreto\take.mp4"
+          & .\vp.cmd diagnostic
+          $text = Get-Content vp-diagnostic.txt -Raw -Encoding UTF8
+          $text
+          if ($text -notmatch 'error: <path>') { 'the error is missing'; exit 1 }
+          if ($text -match "runneradmin|secreto|take\.mp4|$([regex]::Escape($env:COMPUTERNAME))") { 'personal data'; exit 1 }
+          exit 0
+
+      # next to the videos: the artifact step wants everything on one drive
+      - name: Collect the logs
+        if: ${{ always() }}
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force selftest-out | Out-Null
+          Copy-Item "$env:DATA\logs", "$env:DATA\install.json", vp-diagnostic.txt selftest-out -Recurse -ErrorAction SilentlyContinue
+          exit 0
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() }}
+        with:
+          name: windows-results
+          retention-days: 14
+          path: Edição de vídeo/open-video-pipelines/selftest-out/
+
+  macos:
+    name: macOS, unit tests, render, captioned video (faster-whisper path)
+    if: github.event_name == 'workflow_dispatch'  # by hand only: GitHub often has no Mac free and the run then fails
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      # MLX needs the real GPU, which the runner's virtual machine may not give: the Mac's own speech path is not tested here
+      VP_WHISPER_BACKEND: faster
+      VP_WHISPER_MODEL: small
+      UV_HTTP_TIMEOUT: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/torch
+          key: macos-models-${{ hashFiles('requirements/whisper-cpu.txt') }}
+      - run: brew install ffmpeg && corepack enable
+      - name: Installer without models and templates
+        run: ./install.sh --yes --skip-models --skip-node
+      - name: Unit tests
+        run: uv run --no-project --python 3.12 --with pytest==9.0.2 --with-requirements requirements/windows.txt python -m pytest -q --import-mode=importlib tests scripts
+      - name: Render self-test
+        run: uv run --no-project --python 3.12 --with-requirements requirements/windows.txt ./selftest.sh
+      - name: Portuguese recording to clean cut to captioned video
+        run: uv run --no-project --python 3.12 --with-requirements requirements/windows.txt python tests/e2e.py --sample pt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() }}
+        with:
+          name: macos-results
+          retention-days: 14
+          path: selftest-out/

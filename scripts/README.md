@@ -13,6 +13,9 @@ prints the result and `--get paths.venvs` one value. Scripts find their tools un
 Pinned Python requirements per area are in `requirements/` (`align`, `autocut`, `matte`, `qa`).
 Most autocut and align models run through `uv run --with`, so `uv` must be on PATH.
 
+`lib/vp_platform.py` holds every difference between macOS and Windows, and `lib/whisper_backend.py` is the Windows speech
+engine. `windows/` has the second half of the installer, the `vp` launcher and the diagnostic file (`docs/WINDOWS.md`).
+
 Optional: CrisperWhisper (verbatim ASR, best for stumble detection and Portuguese alignment) is off
 unless installed with `--with-crisper`; without it autocut and align use WhisperX and print a one-line notice.
 

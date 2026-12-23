@@ -13,6 +13,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts" / "lib"))
+import whisper_backend  # noqa: E402
+
 AUDIO_EXTS = {".wav", ".mp3", ".m4a", ".flac", ".aac", ".ogg"}
 STRETCH_THRESHOLD = 1.2
 GAP_THRESHOLD = 1.5
@@ -32,7 +35,7 @@ def extract_audio(input_path, out_dir):
 
 
 def run_mlx_whisper(wav_path, out_dir, model):
-    cmd = ["uvx", "--from", "mlx-whisper", "mlx_whisper", str(wav_path),
+    cmd = [*whisper_backend.cli(), str(wav_path),
            "--model", model, "--word-timestamps", "True",
            "--output-format", "json", "--output-dir", str(out_dir)]
     try:

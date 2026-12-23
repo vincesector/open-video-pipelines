@@ -5,6 +5,8 @@ description: Plan, generate, assemble and verify illustrated frame-by-frame anim
 
 # Frame-by-Frame Animation
 
+On Windows, read "For the agent" in `docs/WINDOWS.md` of this repo first: commands go through `vp.cmd`.
+
 If the user config (`python3 scripts/lib/vp_config.py --get rules_overlay`) names a rules overlay file, read it before planning; its rules win over the defaults here.
 
 ## First run: brand kit

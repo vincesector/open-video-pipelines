@@ -65,7 +65,7 @@ DANGLING_DEFAULT = [
 ]
 
 LONG_HEX = re.compile(r"\b[0-9a-fA-F]{40,}\b")
-HEX_OK_LINE = re.compile(r"sha|hash|commit|github\.com/[^ ]+ at |checksum|digest|integrity|etag|md5", re.I)
+HEX_OK_LINE = re.compile(r"uses: \S+@[0-9a-f]{40} # v|sha|hash|commit|github\.com/[^ ]+ at |checksum|digest|integrity|etag|md5", re.I)
 BUILTIN = [
     ("home-path", re.compile(r"(?:/Users|/home)/([A-Za-z0-9._<$-][A-Za-z0-9._<>${}-]*)"), "home path"),
     ("email", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"), "email address"),

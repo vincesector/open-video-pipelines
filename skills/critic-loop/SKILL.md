@@ -11,6 +11,8 @@ Check `python3 scripts/lib/vp_config.py --kit-status`. If it prints `unasked`, r
 
 # Critic loop
 
+On Windows, read "For the agent" in `docs/WINDOWS.md` of this repo first: commands go through `vp.cmd`.
+
 Adapted from a public three.js build prompt by everestchris6 (x.com/everestchris6/status/2121268001521762411).
 
 Why: the builder's own checks pass things a fresh critic rejects in minutes. The builder knows what it

@@ -23,6 +23,9 @@ import sys
 import wave
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts" / "lib"))
+import whisper_backend  # noqa: E402
+
 EDGE_S = 0.25       # slice-relative zone near slice bounds: untrusted onsets
 AGREE_S = 0.35      # max start-time disagreement between runs to accept an anchor
 DEDUPE_GAP = 0.45   # same threshold transcribe.py's audit uses
@@ -48,7 +51,7 @@ def check_tools():
         sys.exit("error: ffmpeg not found on PATH")
     try:
         help_out = subprocess.run(
-            ["uvx", "--from", "mlx-whisper", "mlx_whisper", "--help"],
+            [*whisper_backend.cli(), "--help"],
             capture_output=True, text=True, check=True,
         ).stdout
     except FileNotFoundError:
@@ -87,7 +90,7 @@ def flatten_words(transcript):
     return words
 
 def run_slice_whisper(slice_wav, tmp_dir, model, condition_flag):
-    cmd = ["uvx", "--from", "mlx-whisper", "mlx_whisper", str(slice_wav),
+    cmd = [*whisper_backend.cli(), str(slice_wav),
            "--model", model, "--word-timestamps", "True",
            "--output-format", "json", "--output-dir", str(tmp_dir)]
     if condition_flag:

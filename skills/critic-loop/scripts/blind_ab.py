@@ -43,7 +43,7 @@ def shuffle(args):
     grid = Image.new("RGB", (cols * tw, math.ceil(len(thumbs) / cols) * (th + 40)), "white")
     draw = ImageDraw.Draw(grid)
     try:
-        font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 28)
+        font = ImageFont.truetype("arial.ttf" if sys.platform == "win32" else "/System/Library/Fonts/Helvetica.ttc", 28)
     except OSError:
         font = ImageFont.load_default()
     for n, (i, im) in enumerate(thumbs):

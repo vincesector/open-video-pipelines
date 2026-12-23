@@ -136,3 +136,4 @@ scripts/audio/soundkit/library/whoosh-soft/whoosh-soft_01.wav	ac9ed20134d15c990f
 scripts/audio/soundkit/library/whoosh-soft/whoosh-soft_02.wav	5c2ba81b4f5ccb17bdb561e288b459c5fcb8b0e5caeeb855f1f4cef44fb7633a	synthesised by the repo authors (earshot-bank, procedural, no samples)	MIT
 scripts/audio/soundkit/library/whoosh-soft/whoosh-soft_03.wav	f8fb93bc148c33025882cdd1d6bfe675f455075adb0740169b276d81d7d221c2	synthesised by the repo authors (earshot-bank, procedural, no samples)	MIT
 skills/dynamic-edit/template/scripts/blaze_face_short_range.tflite	b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f	Google MediaPipe BlazeFace short range, https://github.com/google-ai-edge/mediapipe	Apache-2.0
+tests/media/fala_pt.m4a	1a2344b65285dffe4213a06d17ed244c7e50359a6135dfbf5c3b7507e0c756a8	synthetic speech for the end-to-end test, made with Kokoro-82M (https://huggingface.co/hexgrad/Kokoro-82M)	MIT

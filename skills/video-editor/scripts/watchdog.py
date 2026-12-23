@@ -25,6 +25,10 @@ import os
 import sys
 import time
 from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts" / "lib"))
+from vp_platform import pid_alive  # noqa: E402
 
 
 def parse_ts(ts):
@@ -62,16 +66,6 @@ def read_last_beat(path):
         except json.JSONDecodeError:
             continue
     return None
-
-
-def pid_alive(pid):
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    return True
 
 
 def build_roster(args):

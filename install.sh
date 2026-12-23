@@ -42,6 +42,7 @@ say "== Machine and tools"
 if [ "$(uname -s)" != "Darwin" ] || [ "$(uname -m)" != "arm64" ]; then
   echo "This toolbox needs macOS on Apple Silicon (arm64): transcription runs on MLX and sync detection" >&2
   echo "uses VideoToolbox. Found $(uname -s) $(uname -m). Stopping." >&2
+  echo "On Windows 10 or 11, run install-windows.cmd instead (docs/WINDOWS.md)." >&2
   exit 1
 fi
 ok "macOS arm64"
@@ -96,6 +97,7 @@ for req in ${REQS[@]+"${REQS[@]}"}; do
     if [ "$WITH_CRISPER" -eq 1 ]; then do_it && touch "$VENVS/.with-crisper"
     elif [ ! -f "$VENVS/.with-crisper" ]; then continue; fi
   fi
+  case "$name" in windows|whisper-cpu|whisper-gpu) continue ;; esac   # Windows only (install-windows.cmd)
   [ "$name" = "sync" ] && continue   # built by detect_sync_mouth.py --setup (step 3b)
   [ "$name" = "qa" ] && name="mlxaudio"   # beat_grid.py runs in the mlxaudio venv
   venv="$VENVS/venvs/$name"
