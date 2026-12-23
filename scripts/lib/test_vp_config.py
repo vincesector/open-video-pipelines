@@ -11,13 +11,15 @@ def _isolate(monkeypatch, tmp_path):
     monkeypatch.delenv("VIDEO_PIPELINES_CONFIG", raising=False)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))  # what ~ means on Windows
 
 
 def test_default_load(monkeypatch, tmp_path):
     _isolate(monkeypatch, tmp_path)
     cfg = vp_config.load()
     assert cfg["colors"]["accent"].startswith("#")
-    assert cfg["paths"]["venvs"].endswith(".local/share/video-pipelines")
+    venvs = vp_config.vp_platform.windows_data_dir() if os.name == "nt" else tmp_path / "home" / ".local/share/video-pipelines"
+    assert Path(cfg["paths"]["venvs"]) == venvs
     assert "~" not in cfg["paths"]["venvs"]
     assert cfg["language"] == "auto"
 

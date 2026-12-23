@@ -6,7 +6,7 @@ effects, final audio, QA. Runs on Windows and macOS, CPU only on Windows.
 
 pt    tests/media/fala_pt.m4a (Portuguese synthetic voice, two false starts, long pauses) over a generated picture.
       No face in it, so the sync check is off and the head track is made up.
-face  20 s of the public-domain demo clip (English, 69 MB download): lip-sync check and head tracking run for real.
+face  30 s of the public-domain demo clip (English, 69 MB download): lip-sync check and head tracking run for real.
 
 The work folder has spaces, accents and an apostrophe in its name on purpose.
 """
@@ -65,7 +65,7 @@ def make_recording(sample, raw):
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", raw)
     else:
         run(PY, REPO / "demo" / "fetch_sample.py")
-        run("ffmpeg", "-v", "error", "-y", "-i", REPO / "demo" / "work" / "sample.mp4", "-t", "20", "-c:v", "libx264", "-preset", "veryfast",
+        run("ffmpeg", "-v", "error", "-y", "-i", REPO / "demo" / "work" / "sample.mp4", "-t", "30", "-c:v", "libx264", "-preset", "veryfast",
             "-crf", "16", "-c:a", "copy", raw)
 
 
